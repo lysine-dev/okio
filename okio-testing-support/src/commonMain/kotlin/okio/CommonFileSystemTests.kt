@@ -1658,6 +1658,20 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
       }
     }
 
+    test("fileHandleResizeToZero") {
+      val path = base / "file-handle-resize-to-zero"
+      fileSystem.openReadWrite(path).use { handle ->
+
+        handle.sink().buffer().use { sink ->
+          sink.writeUtf8("abcde")
+        }
+
+        handle.resize(0L)
+
+        assertEquals(0L, handle.size())
+      }
+    }
+
     test("fileHandleResizeLarger") {
       val path = base / "file-handle-resize-larger"
       fileSystem.openReadWrite(path).use { handle ->
