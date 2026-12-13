@@ -67,12 +67,12 @@ internal class Hmac private constructor(
       hashFunction: HashFunction,
       blockLength: Int,
     ): Hmac {
-      val keySize = key.size
+      val data = key.internalArray()
       val paddedKey = when {
-        keySize == 0 -> throw IllegalArgumentException("Empty key")
-        keySize == blockLength -> key.data
-        keySize < blockLength -> key.data.copyOf(blockLength)
-        else -> hashFunction.apply { update(key.data) }.digest().copyOf(blockLength)
+        data.isEmpty() -> throw IllegalArgumentException("Empty key")
+        data.size == blockLength -> data
+        data.size < blockLength -> data.copyOf(blockLength)
+        else -> hashFunction.apply { update(data) }.digest().copyOf(blockLength)
       }
 
       return Hmac(
