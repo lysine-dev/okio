@@ -35,7 +35,12 @@ internal class Hmac private constructor(
   }
 
   override fun digest(): ByteArray {
-    needsInnerKey = true
+    if (needsInnerKey) {
+      hashFunction.update(innerKey)
+    } else {
+      needsInnerKey = true
+    }
+
     val digest = hashFunction.digest()
 
     hashFunction.update(outerKey)
