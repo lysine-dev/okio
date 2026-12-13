@@ -88,7 +88,7 @@ class HashingSinkTest {
     assertEquals(HashingTest.SHA256_abc, hashingSink.hash)
   }
 
-  @Test fun multipleHashes() {
+  @Test fun multipleHashesSha256() {
     val hashingSink = sha256(sink)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
@@ -98,6 +98,18 @@ class HashingSinkTest {
     hashingSink.write(source, 3L)
     assertEquals(HashingTest.SHA256_def, hashingSink.hash)
     assertEquals(HashingTest.SHA256_abc, hash_abc)
+  }
+
+  @Test fun multipleHashesHmacSha256() {
+    val hashingSink = hmacSha256(sink, HashingTest.HMAC_KEY)
+    source.writeUtf8("abc")
+    hashingSink.write(source, 3L)
+    val hash_abc = hashingSink.hash
+    assertEquals(HashingTest.HMAC_SHA256_abc, hash_abc)
+    source.writeUtf8("def")
+    hashingSink.write(source, 3L)
+    assertEquals(HashingTest.HMAC_SHA256_def, hashingSink.hash)
+    assertEquals(HashingTest.HMAC_SHA256_abc, hash_abc)
   }
 
   @Test fun multipleSegments() {
