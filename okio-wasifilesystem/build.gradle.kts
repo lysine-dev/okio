@@ -21,12 +21,12 @@ kotlin {
       languageSettings.optIn("kotlin.wasm.unsafe.UnsafeWasmMemoryApi")
       languageSettings.optIn("kotlin.time.ExperimentalTime")
     }
-    val wasmWasiMain by getting {
+    wasmWasiMain {
       dependencies {
         implementation(projects.okio)
       }
     }
-    val wasmWasiTest by getting {
+    wasmWasiTest {
       dependencies {
         implementation(projects.okioTestingSupport)
         implementation(libs.kotlin.test)

@@ -17,7 +17,7 @@ kotlin {
         implementation(projects.okio)
       }
     }
-    val jvmTest by getting {
+    jvmTest {
       dependencies {
         implementation(libs.test.assertk)
         implementation(libs.test.junit5)

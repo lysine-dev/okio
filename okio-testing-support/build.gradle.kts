@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileTool
 
 plugins {
@@ -8,6 +9,25 @@ plugins {
 kotlin {
   configureOrCreateOkioPlatforms()
 
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  applyDefaultHierarchyTemplate {
+    common {
+      group("nonWasm") {
+        withJvm()
+        withJs()
+        group("native")
+      }
+      group("zlib") {
+        withJvm()
+        group("native")
+      }
+      group("wasm") {
+        withWasmJs()
+        withWasmWasi()
+      }
+    }
+  }
+
   sourceSets {
     all {
       languageSettings.apply {
@@ -15,7 +35,7 @@ kotlin {
       }
     }
 
-    val commonMain by getting {
+    commonMain {
       dependencies {
         api(projects.okio)
         api(libs.kotlin.test)
@@ -24,27 +44,14 @@ kotlin {
       }
     }
 
-    val nonWasmMain by creating {
-      dependsOn(commonMain)
+    named("nonWasmMain") {
       dependencies {
         api(libs.kotlin.time)
         implementation(projects.okioFakefilesystem)
       }
     }
 
-    val zlibMain by creating {
-      dependsOn(commonMain)
-    }
-
-    if (kmpJsEnabled) {
-      val jsMain by getting {
-        dependsOn(nonWasmMain)
-      }
-    }
-
-    val jvmMain by getting {
-      dependsOn(nonWasmMain)
-      dependsOn(zlibMain)
+    jvmMain {
       dependencies {
         // On the JVM the kotlin-test library resolves to one of three implementations based on
         // which testing framework is in use. JUnit is used downstream, but Gradle can't know that
@@ -53,20 +60,8 @@ kotlin {
       }
     }
 
-    if (kmpNativeEnabled) {
-      createSourceSet("nativeMain", children = nativeTargets)
-        .also { nativeMain ->
-          nativeMain.dependsOn(nonWasmMain)
-          nativeMain.dependsOn(zlibMain)
-        }
-    }
-
     if (kmpWasmEnabled) {
-      createSourceSet("wasmMain", children = wasmTargets)
-        .also { wasmMain ->
-          wasmMain.dependsOn(commonMain)
-        }
-      val wasmWasiMain by getting {
+      wasmWasiMain {
         dependencies {
           implementation(project(":okio-wasifilesystem"))
         }
