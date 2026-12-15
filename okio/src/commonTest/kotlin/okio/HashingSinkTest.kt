@@ -32,49 +32,49 @@ class HashingSinkTest {
     val hashingSink: HashingSink = HashingSink.md5(sink)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.MD5_abc, hashingSink.hash)
+    assertEquals(Hashes.MD5_abc, hashingSink.hash)
   }
 
   @Test fun sha1() {
     val hashingSink = sha1(sink)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.SHA1_abc, hashingSink.hash)
+    assertEquals(Hashes.SHA1_abc, hashingSink.hash)
   }
 
   @Test fun sha256() {
     val hashingSink = sha256(sink)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.SHA256_abc, hashingSink.hash)
+    assertEquals(Hashes.SHA256_abc, hashingSink.hash)
   }
 
   @Test fun sha512() {
     val hashingSink = sha512(sink)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.SHA512_abc, hashingSink.hash)
+    assertEquals(Hashes.SHA512_abc, hashingSink.hash)
   }
 
   @Test fun hmacSha1() {
-    val hashingSink = hmacSha1(sink, HashingTest.HMAC_KEY)
+    val hashingSink = hmacSha1(sink, Hashes.HMAC_KEY)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.HMAC_SHA1_abc, hashingSink.hash)
+    assertEquals(Hashes.HMAC_SHA1_abc, hashingSink.hash)
   }
 
   @Test fun hmacSha256() {
-    val hashingSink = hmacSha256(sink, HashingTest.HMAC_KEY)
+    val hashingSink = hmacSha256(sink, Hashes.HMAC_KEY)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.HMAC_SHA256_abc, hashingSink.hash)
+    assertEquals(Hashes.HMAC_SHA256_abc, hashingSink.hash)
   }
 
   @Test fun hmacSha512() {
-    val hashingSink = hmacSha512(sink, HashingTest.HMAC_KEY)
+    val hashingSink = hmacSha512(sink, Hashes.HMAC_KEY)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.HMAC_SHA512_abc, hashingSink.hash)
+    assertEquals(Hashes.HMAC_SHA512_abc, hashingSink.hash)
   }
 
   @Test fun multipleWrites() {
@@ -85,7 +85,7 @@ class HashingSinkTest {
     hashingSink.write(source, 1L)
     source.writeUtf8("c")
     hashingSink.write(source, 1L)
-    assertEquals(HashingTest.SHA256_abc, hashingSink.hash)
+    assertEquals(Hashes.SHA256_abc, hashingSink.hash)
   }
 
   @Test fun multipleHashesSha256() {
@@ -93,39 +93,39 @@ class HashingSinkTest {
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
     val hash_abc = hashingSink.hash
-    assertEquals(HashingTest.SHA256_abc, hash_abc)
+    assertEquals(Hashes.SHA256_abc, hash_abc)
     source.writeUtf8("def")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.SHA256_def, hashingSink.hash)
-    assertEquals(HashingTest.SHA256_abc, hash_abc)
+    assertEquals(Hashes.SHA256_def, hashingSink.hash)
+    assertEquals(Hashes.SHA256_abc, hash_abc)
   }
 
   @Test fun multipleHashesHmacSha256() {
-    val hashingSink = hmacSha256(sink, HashingTest.HMAC_KEY)
+    val hashingSink = hmacSha256(sink, Hashes.HMAC_KEY)
     source.writeUtf8("abc")
     hashingSink.write(source, 3L)
     val hash_abc = hashingSink.hash
-    assertEquals(HashingTest.HMAC_SHA256_abc, hash_abc)
+    assertEquals(Hashes.HMAC_SHA256_abc, hash_abc)
     source.writeUtf8("def")
     hashingSink.write(source, 3L)
-    assertEquals(HashingTest.HMAC_SHA256_def, hashingSink.hash)
-    assertEquals(HashingTest.HMAC_SHA256_abc, hash_abc)
+    assertEquals(Hashes.HMAC_SHA256_def, hashingSink.hash)
+    assertEquals(Hashes.HMAC_SHA256_abc, hash_abc)
   }
 
   @Test fun multipleSegments() {
     val hashingSink = sha256(sink)
-    source.write(HashingTest.r32k)
-    hashingSink.write(source, HashingTest.r32k.size.toLong())
-    assertEquals(HashingTest.SHA256_r32k, hashingSink.hash)
+    source.write(Hashes.r32k)
+    hashingSink.write(source, Hashes.r32k.size.toLong())
+    assertEquals(Hashes.SHA256_r32k, hashingSink.hash)
   }
 
   @Test fun readFromPrefixOfBuffer() {
     source.writeUtf8("z")
-    source.write(HashingTest.r32k)
+    source.write(Hashes.r32k)
     source.skip(1)
     source.writeUtf8("z".repeat(Segment.SIZE * 2 - 1))
     val hashingSink = sha256(sink)
-    hashingSink.write(source, HashingTest.r32k.size.toLong())
-    assertEquals(HashingTest.SHA256_r32k, hashingSink.hash)
+    hashingSink.write(source, Hashes.r32k.size.toLong())
+    assertEquals(Hashes.SHA256_r32k, hashingSink.hash)
   }
 }
