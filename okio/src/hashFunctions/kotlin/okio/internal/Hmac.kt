@@ -20,13 +20,27 @@ import okio.xor
 
 internal class Hmac private constructor(
   private val hashFunction: HashFunction,
+  private val innerKey: ByteArray,
   private val outerKey: ByteArray,
 ) : HashFunction {
+  private var needsInnerKey = true
+
   override fun update(input: ByteArray, offset: Int, byteCount: Int) {
+    if (needsInnerKey) {
+      hashFunction.update(innerKey)
+      needsInnerKey = false
+    }
+
     hashFunction.update(input, offset, byteCount)
   }
 
   override fun digest(): ByteArray {
+    if (needsInnerKey) {
+      hashFunction.update(innerKey)
+    } else {
+      needsInnerKey = true
+    }
+
     val digest = hashFunction.digest()
 
     hashFunction.update(outerKey)
@@ -61,14 +75,10 @@ internal class Hmac private constructor(
         else -> hashFunction.apply { update(key.data) }.digest().copyOf(blockLength)
       }
 
-      val innerKey = ByteArray(blockLength) { paddedKey[it] xor IPAD }
-      val outerKey = ByteArray(blockLength) { paddedKey[it] xor OPAD }
-
-      hashFunction.update(innerKey)
-
       return Hmac(
-        hashFunction,
-        outerKey,
+        hashFunction = hashFunction,
+        innerKey = ByteArray(blockLength) { paddedKey[it] xor IPAD },
+        outerKey = ByteArray(blockLength) { paddedKey[it] xor OPAD },
       )
     }
   }

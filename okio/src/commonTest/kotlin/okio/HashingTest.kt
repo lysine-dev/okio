@@ -134,6 +134,8 @@ class HashingTest {
       "9eeecd4a51b7e5cbfcd63bfa89130944d314c20b5c79979b124143fea006452a".decodeHex()
     val HMAC_SHA256_abc =
       "446d1715583cf1c30dfffbec0df4ff1f9d39d493211ab4c97ed6f3f0eb579b47".decodeHex()
+    val HMAC_SHA256_def =
+      "b25ddbb01fed44363b1b88eb6e6ad97b09c663c50eeaac3ef1e8d5573bd8128f".decodeHex()
     val HMAC_SHA512_empty =
       "c0bd671885fa6f2eade99e9b81bbc74b8c6aa9ee9e58d7e5c356022d2f0c1cd7a0c75124b88a1a021e4323ce781846d246a379df78c3b955461d1688cc873335".decodeHex()
     val HMAC_SHA512_abc =
