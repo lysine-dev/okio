@@ -92,10 +92,9 @@ class CipherSource(
 
   private fun doFinal() {
     val outputSize = cipher.getOutputSize(0)
-    if (outputSize == 0) return
 
     // For block cipher, output size cannot exceed block size in doFinal.
-    val s = buffer.writableSegment(outputSize)
+    val s = buffer.writableSegment(outputSize.coerceAtLeast(1))
 
     val ciphered = cipher.doFinal(s.data, s.pos)
 
