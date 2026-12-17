@@ -139,10 +139,8 @@ kotlin {
       }
     }
 
-    if (kmpJsEnabled || kmpNativeEnabled || kmpWasmEnabled) {
-      named("hashFunctionsMain") {
-        kotlin.srcDir("src/hashFunctions/kotlin")
-      }
+    named("hashFunctionsMain") {
+      kotlin.srcDir("src/hashFunctions/kotlin")
     }
 
     named("nonWasmTest") {

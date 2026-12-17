@@ -19,12 +19,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 fun KotlinMultiplatformExtension.configureOrCreateOkioPlatforms(wasi: Boolean = true) {
   jvm {
   }
-  if (kmpJsEnabled) {
-    configureOrCreateJsPlatforms()
-  }
-  if (kmpNativeEnabled) {
-    configureOrCreateNativePlatforms()
-  }
+  configureOrCreateJsPlatforms()
+  configureOrCreateNativePlatforms()
   if (kmpWasmEnabled) {
     configureOrCreateWasmPlatform(wasi = wasi)
   }

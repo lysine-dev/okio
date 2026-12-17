@@ -39,7 +39,7 @@ jobs:
 
       - name: Test
         run: |
-          ./gradlew -Dkjs=false -Dknative=false -Dkwasm=false -Dtest.java.version=${{ matrix.java-version }} build --stacktrace
+          ./gradlew -Dtest.java.version=${{ matrix.java-version }} jvmTest --stacktrace
 
   emulator:
     runs-on: ubuntu-latest
