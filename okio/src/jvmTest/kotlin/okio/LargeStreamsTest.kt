@@ -15,22 +15,25 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.coroutineContext
+import de.infix.testBalloon.framework.core.testSuite
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.zip.Deflater
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+import kotlinx.coroutines.Dispatchers
 import okio.ByteString.Companion.decodeHex
 import okio.HashingSink.Companion.sha256
 import okio.TestUtil.SEGMENT_SIZE
 import okio.TestUtil.randomSource
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
 
 /** Slow running tests that run a large amount of data through a stream.  */
-class LargeStreamsTest {
-  @Test
-  fun test() {
+@Suppress("BlockingMethodInNonBlockingContext")
+val LargeStreamsTest by testSuite(testConfig = TestConfig.coroutineContext(Dispatchers.IO)) {
+  test("test") {
     val pipe = Pipe((1024 * 1024).toLong())
     val future = readAllAndCloseAsync(randomSource(FOUR_GIB_PLUS_ONE), pipe.sink)
     val hashingSink = sha256(blackholeSink())
@@ -40,8 +43,7 @@ class LargeStreamsTest {
   }
 
   /** Note that this test hangs on Android.  */
-  @Test
-  fun gzipSource() {
+  test("gzipSource") {
     val pipe = Pipe(1024L * 1024)
     val gzipOut = object : GZIPOutputStream(pipe.sink.buffer().outputStream()) {
       init {
@@ -61,8 +63,7 @@ class LargeStreamsTest {
   }
 
   /** Note that this test hangs on Android.  */
-  @Test
-  fun gzipSink() {
+  test("gzipSink") {
     val pipe = Pipe(1024L * 1024)
     val gzipSink = GzipSink(pipe.sink)
 
@@ -75,38 +76,36 @@ class LargeStreamsTest {
     assertEquals(FOUR_GIB_PLUS_ONE, future.get() as Long)
     assertEquals(SHA256_RANDOM_FOUR_GIB_PLUS_1, hashingSink.hash)
   }
+}
 
-  /** Reads all bytes from `source` and writes them to `sink`.  */
-  private fun readAllAndClose(source: Source, sink: Sink): Long {
-    var result = 0L
-    val buffer = Buffer()
-    while (true) {
-      val count = source.read(buffer, SEGMENT_SIZE.toLong())
-      if (count == -1L) break
-      sink.write(buffer, count)
-      result += count
-    }
-    source.close()
-    sink.close()
-    return result
+/** Reads all bytes from `source` and writes them to `sink`.  */
+private fun readAllAndClose(source: Source, sink: Sink): Long {
+  var result = 0L
+  val buffer = Buffer()
+  while (true) {
+    val count = source.read(buffer, SEGMENT_SIZE.toLong())
+    if (count == -1L) break
+    sink.write(buffer, count)
+    result += count
   }
+  source.close()
+  sink.close()
+  return result
+}
 
-  /** Calls [readAllAndClose] on a background thread.  */
-  private fun readAllAndCloseAsync(source: Source, sink: Sink): Future<Long> {
-    val executor = Executors.newScheduledThreadPool(0)
-    return try {
-      executor.submit<Long> { readAllAndClose(source, sink) }
-    } finally {
-      executor.shutdown()
-    }
-  }
-
-  companion object {
-    /** 4 GiB plus 1 byte. This is greater than what can be expressed in an unsigned int.  */
-    const val FOUR_GIB_PLUS_ONE = 0x100000001L
-
-    /** SHA-256 of `TestUtil.randomSource(FOUR_GIB_PLUS_ONE)`.  */
-    val SHA256_RANDOM_FOUR_GIB_PLUS_1 =
-      "9654947a655c5efc445502fd1bf11117d894b7812b7974fde8ca4a02c5066315".decodeHex()
+/** Calls [readAllAndClose] on a background thread.  */
+private fun readAllAndCloseAsync(source: Source, sink: Sink): Future<Long> {
+  val executor = Executors.newScheduledThreadPool(0)
+  return try {
+    executor.submit<Long> { readAllAndClose(source, sink) }
+  } finally {
+    executor.shutdown()
   }
 }
+
+/** 4 GiB plus 1 byte. This is greater than what can be expressed in an unsigned int.  */
+private const val FOUR_GIB_PLUS_ONE = 0x100000001L
+
+/** SHA-256 of `TestUtil.randomSource(FOUR_GIB_PLUS_ONE)`.  */
+private val SHA256_RANDOM_FOUR_GIB_PLUS_1 =
+  "9654947a655c5efc445502fd1bf11117d894b7812b7974fde8ca4a02c5066315".decodeHex()
