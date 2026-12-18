@@ -41,7 +41,16 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
   newFixture: () -> T,
   extraTests: TestFixture.Scope<suspend T.(ExecutionScope) -> Unit>.() -> Unit = {},
 ) {
-  testFixture { newFixture() } asContextForEach {
+  testFixture {
+    newFixture()
+  } closeWith {
+    try {
+      fileSystem.exists(base)
+    } catch (_: IllegalStateException) {
+      return@closeWith
+    }
+    fileSystem.deleteRecursively(base)
+  } asContextForEach {
     test("doesNotExistsWithInvalidPathDoesNotThrow") {
       if (isNodeJsFileSystemOnWindows()) return@test
 

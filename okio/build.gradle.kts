@@ -253,6 +253,10 @@ tasks {
         .execute(this)
     }
   }
+
+  withType<Test>().configureEach {
+    maxHeapSize = "1g"
+  }
 }
 
 configure<MavenPublishBaseExtension> {
