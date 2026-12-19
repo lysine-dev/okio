@@ -27,4 +27,4 @@ actual fun getEnv(name: String): String? = getenv(name)?.toKString()
 
 @OptIn(ExperimentalNativeApi::class)
 actual val platformSupportsFileCreationTimeChange: Boolean
-  get() = Platform.osFamily != OsFamily.LINUX
+  get() = Platform.osFamily !in setOf(OsFamily.LINUX, OsFamily.WINDOWS)

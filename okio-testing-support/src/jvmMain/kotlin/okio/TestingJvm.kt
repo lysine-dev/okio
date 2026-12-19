@@ -24,4 +24,4 @@ actual fun getEnv(name: String): String? = System.getenv(name)
 fun File.newFile(): File = File.createTempFile("tmp_file", null, this)
 
 actual val platformSupportsFileCreationTimeChange: Boolean
-  get() = !System.getProperty("os.name").lowercase().contains("linux")
+  get() = !System.getProperty("os.name").lowercase().let { it.contains("linux") || it.contains("windows") }
