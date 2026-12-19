@@ -15,14 +15,13 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class DeflaterSinkTest {
-  @Test
-  fun deflateIntoSinkThatThrowsOnWrite() {
+val DeflaterSinkTest by testSuite {
+  test("deflateIntoSinkThatThrowsOnWrite") {
     val throwingSink = ThrowingSink()
 
     val content = randomBytes(1024 * 32)
@@ -43,8 +42,7 @@ class DeflaterSinkTest {
     assertEquals(content, inflate(throwingSink.data))
   }
 
-  @Test
-  fun deflateIntoSinkThatThrowsOnFlush() {
+  test("deflateIntoSinkThatThrowsOnFlush") {
     val throwingSink = ThrowingSink()
 
     val content = randomBytes(1024 * 32)
@@ -63,8 +61,7 @@ class DeflaterSinkTest {
     assertEquals(content, inflate(throwingSink.data))
   }
 
-  @Test
-  fun deflateIntoSinkThatThrowsOnClose() {
+  test("deflateIntoSinkThatThrowsOnClose") {
     val throwingSink = ThrowingSink()
 
     val content = randomBytes(1024 * 32)
@@ -81,33 +78,33 @@ class DeflaterSinkTest {
     assertTrue(deflaterSink.deflater.dataProcessor.closed)
     assertTrue(throwingSink.closed)
   }
+}
 
-  class ThrowingSink : Sink {
-    val data = Buffer()
-    var nextException: Throwable? = null
-    var closed = false
+private class ThrowingSink : Sink {
+  val data = Buffer()
+  var nextException: Throwable? = null
+  var closed = false
 
-    override fun write(source: Buffer, byteCount: Long) {
-      nextException?.let { nextException = null; throw it }
-      data.write(source, byteCount)
-    }
-
-    override fun flush() {
-      nextException?.let { nextException = null; throw it }
-      data.flush()
-    }
-
-    override fun timeout() = Timeout.NONE
-
-    override fun close() {
-      closed = true
-      nextException?.let { nextException = null; throw it }
-    }
+  override fun write(source: Buffer, byteCount: Long) {
+    nextException?.let { nextException = null; throw it }
+    data.write(source, byteCount)
   }
 
-  private fun inflate(deflated: Buffer): ByteString {
-    return deflated.inflate().buffer().use { inflaterSource ->
-      inflaterSource.readByteString()
-    }
+  override fun flush() {
+    nextException?.let { nextException = null; throw it }
+    data.flush()
+  }
+
+  override fun timeout() = Timeout.NONE
+
+  override fun close() {
+    closed = true
+    nextException?.let { nextException = null; throw it }
+  }
+}
+
+private fun inflate(deflated: Buffer): ByteString {
+  return deflated.inflate().buffer().use { inflaterSource ->
+    inflaterSource.readByteString()
   }
 }

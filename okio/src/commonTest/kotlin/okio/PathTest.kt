@@ -15,7 +15,7 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -23,9 +23,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import okio.Path.Companion.toPath
 
-class PathTest {
-  @Test
-  fun unixRoot() {
+val PathTest by testSuite {
+  test("unixRoot") {
     val path = "/".toPath()
     assertEquals(path, path.normalized())
     assertEquals(path, path.root)
@@ -38,8 +37,7 @@ class PathTest {
     assertTrue(path.isRoot)
   }
 
-  @Test
-  fun unixAbsolutePath() {
+  test("unixAbsolutePath") {
     val path = "/home/jesse/todo.txt".toPath()
     assertEquals(path, path.normalized())
     assertEquals("/".toPath(), path.root)
@@ -52,8 +50,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun unixRelativePath() {
+  test("unixRelativePath") {
     val path = "project/todo.txt".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -66,8 +63,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun unixRelativePathWithDots() {
+  test("unixRelativePathWithDots") {
     val path = "../../project/todo.txt".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -80,8 +76,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun unixRelativeSeriesOfDotDots() {
+  test("unixRelativeSeriesOfDotDots") {
     val path = "../../..".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -94,8 +89,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun unixAbsoluteSeriesOfDotDots() {
+  test("unixAbsoluteSeriesOfDotDots") {
     val path = "/../../..".toPath()
     assertEquals(path, path.normalized())
     assertEquals("/".toPath(), path.root)
@@ -108,8 +102,7 @@ class PathTest {
     assertTrue(path.isRoot)
   }
 
-  @Test
-  fun unixAbsoluteSingleDot() {
+  test("unixAbsoluteSingleDot") {
     val path = "/.".toPath()
     assertEquals(path, path.normalized())
     assertEquals("/".toPath(), path.root)
@@ -122,8 +115,7 @@ class PathTest {
     assertTrue(path.isRoot)
   }
 
-  @Test
-  fun unixRelativeDoubleDots() {
+  test("unixRelativeDoubleDots") {
     val path = "..".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -136,8 +128,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun unixRelativeSingleDot() {
+  test("unixRelativeSingleDot") {
     val path = ".".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -150,8 +141,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun windowsVolumeLetter() {
+  test("windowsVolumeLetter") {
     val path = "C:\\".toPath()
     assertEquals(path, path.normalized())
     assertEquals("C:\\".toPath(), path.root)
@@ -164,8 +154,7 @@ class PathTest {
     assertTrue(path.isRoot)
   }
 
-  @Test
-  fun windowsAbsolutePathWithVolumeLetter() {
+  test("windowsAbsolutePathWithVolumeLetter") {
     val path = "C:\\Windows\\notepad.exe".toPath()
     assertEquals(path, path.normalized())
     assertEquals("C:\\".toPath(), path.root)
@@ -178,8 +167,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun windowsAbsolutePath() {
+  test("windowsAbsolutePath") {
     val path = "\\".toPath()
     assertEquals(path, path.normalized())
     assertEquals("\\".toPath(), path.root)
@@ -192,8 +180,7 @@ class PathTest {
     assertTrue(path.isRoot)
   }
 
-  @Test
-  fun windowsAbsolutePathWithoutVolumeLetter() {
+  test("windowsAbsolutePathWithoutVolumeLetter") {
     val path = "\\Windows\\notepad.exe".toPath()
     assertEquals(path, path.normalized())
     assertEquals("\\".toPath(), path.root)
@@ -206,8 +193,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun windowsRelativePathWithVolumeLetter() {
+  test("windowsRelativePathWithVolumeLetter") {
     val path = "C:Windows\\notepad.exe".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -220,8 +206,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun windowsVolumeLetterRelative() {
+  test("windowsVolumeLetterRelative") {
     val path = "C:".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -234,8 +219,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun windowsRelativePath() {
+  test("windowsRelativePath") {
     val path = "Windows\\notepad.exe".toPath()
     assertEquals(path, path.normalized())
     assertNull(path.root)
@@ -248,8 +232,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun windowsUncServer() {
+  test("windowsUncServer") {
     val path = "\\\\server".toPath()
     assertEquals(path, path.normalized())
     assertEquals("\\\\server".toPath(), path.root)
@@ -262,8 +245,7 @@ class PathTest {
     assertTrue(path.isRoot)
   }
 
-  @Test
-  fun windowsUncAbsolutePath() {
+  test("windowsUncAbsolutePath") {
     val path = "\\\\server\\project\\notes.txt".toPath()
     assertEquals(path, path.normalized())
     assertEquals("\\\\server".toPath(), path.root)
@@ -276,8 +258,7 @@ class PathTest {
     assertFalse(path.isRoot)
   }
 
-  @Test
-  fun absolutePathTraversalWithDivOperator() {
+  test("absolutePathTraversalWithDivOperator") {
     val root = "/".toPath()
     assertEquals("/home".toPath(), root / "home")
     assertEquals("/home/jesse".toPath(), root / "home" / "jesse")
@@ -285,8 +266,7 @@ class PathTest {
     assertEquals("/home/jesse/../jake".toPath(), root / "home" / "jesse" / ".." / "jake")
   }
 
-  @Test
-  fun relativePathTraversalWithDivOperator() {
+  test("relativePathTraversalWithDivOperator") {
     val slash = Path.DIRECTORY_SEPARATOR
     val cwd = ".".toPath()
     assertEquals("home".toPath(), cwd / "home")
@@ -298,8 +278,7 @@ class PathTest {
     )
   }
 
-  @Test
-  fun relativePathTraversalWithDots() {
+  test("relativePathTraversalWithDots") {
     val slash = Path.DIRECTORY_SEPARATOR
     val cwd = ".".toPath()
     assertEquals("..".toPath(), cwd / "..")
@@ -311,16 +290,14 @@ class PathTest {
     )
   }
 
-  @Test
-  fun pathTraversalBaseIgnoredIfChildIsAnAbsolutePath() {
+  test("pathTraversalBaseIgnoredIfChildIsAnAbsolutePath") {
     assertEquals("/home".toPath(), "".toPath() / "/home")
     assertEquals("/home".toPath(), "relative".toPath() / "/home")
     assertEquals("/home".toPath(), "/base".toPath() / "/home")
     assertEquals("/home".toPath(), "/".toPath() / "/home")
   }
 
-  @Test
-  fun stringToAbsolutePath() {
+  test("stringToAbsolutePath") {
     assertEquals("/", "/".toPath().toString())
     assertEquals("/a", "/a".toPath().toString())
     assertEquals("/a", "/a/".toPath().toString())
@@ -333,8 +310,7 @@ class PathTest {
     assertEquals("/a/b/c", "/a/b/c/".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToAbsolutePathWithTraversal() {
+  test("stringToAbsolutePathWithTraversal") {
     assertEquals("/", "/..".toPath().toString())
     assertEquals("/", "/../".toPath().toString())
     assertEquals("/", "/../..".toPath().toString())
@@ -345,8 +321,7 @@ class PathTest {
     assertEquals("/", "/../../".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToAbsolutePathWithEmptySegments() {
+  test("stringToAbsolutePathWithEmptySegments") {
     assertEquals("/", "//".toPath().toString())
     assertEquals("/a", "//a".toPath().toString())
     assertEquals("/a", "/a//".toPath().toString())
@@ -359,8 +334,7 @@ class PathTest {
     assertEquals("/a/b", "/a/b//".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToAbsolutePathWithDots() {
+  test("stringToAbsolutePathWithDots") {
     assertEquals("/", "/./".toPath().toString())
     assertEquals("/a", "/./a".toPath().toString())
     assertEquals("/a", "/a/./".toPath().toString())
@@ -381,8 +355,7 @@ class PathTest {
     assertEquals("/a/b", "/a/./b/".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToRelativePath() {
+  test("stringToRelativePath") {
     assertEquals(".", "".toPath().toString())
     assertEquals(".", ".".toPath().toString())
     assertEquals("a", "a/".toPath().toString())
@@ -399,8 +372,7 @@ class PathTest {
     assertEquals("a/b/c/d", "a/b/c/d/".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToRelativePathWithTraversal() {
+  test("stringToRelativePathWithTraversal") {
     assertEquals("..", "..".toPath().toString())
     assertEquals("..", "../".toPath().toString())
     assertEquals("a/..", "a/..".toPath().toString())
@@ -423,8 +395,7 @@ class PathTest {
     assertEquals("../../c", "a/../../../b/../c".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToRelativePathWithEmptySegments() {
+  test("stringToRelativePathWithEmptySegments") {
     assertEquals("a", "a//".toPath().toString())
     assertEquals("a/b", "a//b".toPath().toString())
     assertEquals("a/b", "a/b//".toPath().toString())
@@ -437,8 +408,7 @@ class PathTest {
     assertEquals("a/b/c", "a/b/c//".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun stringToRelativePathWithDots() {
+  test("stringToRelativePathWithDots") {
     assertEquals(".", ".".toPath().toString())
     assertEquals(".", "./".toPath().toString())
     assertEquals(".", "././".toPath().toString())
@@ -467,38 +437,32 @@ class PathTest {
     assertEquals("a/b/c", "a/b/./c/".toPath(normalize = true).toString())
   }
 
-  @Test
-  fun composingWindowsPath() {
+  test("composingWindowsPath") {
     assertEquals("C:\\Windows\\notepad.exe".toPath(), "C:\\".toPath() / "Windows" / "notepad.exe")
   }
 
-  @Test
-  fun windowsResolveAbsolutePath() {
+  test("windowsResolveAbsolutePath") {
     assertEquals("\\Users".toPath(), "C:\\Windows".toPath() / "\\Users")
   }
 
-  @Test
-  fun windowsPathTraversalUp() {
+  test("windowsPathTraversalUp") {
     assertEquals("C:\\x\\y\\..\\..\\..\\z".toPath(), "C:\\x\\y\\..\\..\\..\\z".toPath())
     assertEquals("C:x\\y\\..\\..\\..\\z".toPath(), "C:x\\y\\..\\..\\..\\z".toPath())
     assertEquals("C:\\z".toPath(), "C:\\x\\y\\..\\..\\..\\z".toPath(normalize = true))
     assertEquals("C:..\\z".toPath(), "C:x\\y\\..\\..\\..\\z".toPath(normalize = true))
   }
 
-  @Test
-  fun samePathDifferentSlashesAreNotEqual() {
+  test("samePathDifferentSlashesAreNotEqual") {
     assertNotEquals("/a".toPath(), "\\b".toPath())
     assertNotEquals("a/b".toPath(), "a\\b".toPath())
   }
 
-  @Test
-  fun samePathNoSlashesAreEqual() {
+  test("samePathNoSlashesAreEqual") {
     assertEquals("a".toPath().parent!!, "a".toPath().parent!!)
     assertEquals("a/b".toPath().parent!!, "a\\b".toPath().parent!!)
   }
 
-  @Test
-  fun relativeToWindowsPaths() {
+  test("relativeToWindowsPaths") {
     val a = "C:\\Windows\\notepad.exe".toPath()
     val b = "C:\\".toPath()
     assertRelativeTo(a, b, "..\\..".toPath(), sameAsNio = false)
@@ -520,8 +484,7 @@ class PathTest {
     assertRelativeToFails(h, g, sameAsNio = false)
   }
 
-  @Test
-  fun relativeToWindowsUncPaths() {
+  test("relativeToWindowsUncPaths") {
     val a = "\\\\localhost\\c$\\development\\schema.proto".toPath()
     val b = "\\\\localhost\\c$\\project\\notes.txt".toPath()
     assertRelativeTo(a, b, "..\\..\\project\\notes.txt".toPath(), sameAsNio = false)
@@ -533,8 +496,7 @@ class PathTest {
     assertRelativeToFails(d, c, sameAsNio = false)
   }
 
-  @Test
-  fun absoluteUnixRoot() {
+  test("absoluteUnixRoot") {
     val a = "/Users/jesse/hello.txt".toPath()
     val b = "/".toPath()
     assertRelativeTo(a, b, "../../..".toPath())
@@ -551,8 +513,7 @@ class PathTest {
     assertRelativeTo(f, e, ".".toPath())
   }
 
-  @Test
-  fun relativeUnixDot() {
+  test("relativeUnixDot") {
     val a = "Users/jesse/hello.txt".toPath()
     val b = ".".toPath()
     assertRelativeTo(a, b, "../../..".toPath(), sameAsNio = false)
@@ -570,8 +531,7 @@ class PathTest {
   }
 
   // Note that we handle the normalized version of the paths when computing relative paths.
-  @Test
-  fun relativeToUnnormalizedPath() {
+  test("relativeToUnnormalizedPath") {
     val a = "Users/../a".toPath() // `a` if normalized.
     val b = "Users/b/../c".toPath() // `Users/c` if normalized.
     assertRelativeToFails(a, b, sameAsNio = false)
@@ -580,16 +540,14 @@ class PathTest {
     assertRelativeTo(b.normalized(), a.normalized(), "../../a".toPath())
   }
 
-  @Test
-  fun relativeToNormalizedPath() {
+  test("relativeToNormalizedPath") {
     val a = "Users/../a".toPath(normalize = true) // results to `a`.
     val b = "Users/b/../c".toPath(normalize = true) // results to `Users/c`.
     assertRelativeTo(a, b, "../Users/c".toPath())
     assertRelativeTo(b, a, "../../a".toPath())
   }
 
-  @Test
-  fun absoluteToRelative() {
+  test("absoluteToRelative") {
     val a = "/Users/jesse/hello.txt".toPath()
     val b = "Desktop/goodbye.txt".toPath()
 
@@ -608,16 +566,14 @@ class PathTest {
     )
   }
 
-  @Test
-  fun absoluteToAbsolute() {
+  test("absoluteToAbsolute") {
     val a = "/Users/jesse/hello.txt".toPath()
     val b = "/Users/benoit/Desktop/goodbye.txt".toPath()
     assertRelativeTo(a, b, "../../benoit/Desktop/goodbye.txt".toPath())
     assertRelativeTo(b, a, "../../../jesse/hello.txt".toPath())
   }
 
-  @Test
-  fun absoluteToSelf() {
+  test("absoluteToSelf") {
     val a = "/Users/jesse/hello.txt".toPath()
     assertRelativeTo(a, a, ".".toPath())
 
@@ -629,8 +585,7 @@ class PathTest {
     assertRelativeTo(a, b.normalized(), ".".toPath())
   }
 
-  @Test
-  fun relativeToSelf() {
+  test("relativeToSelf") {
     val a = "Desktop/hello.txt".toPath()
     assertRelativeTo(a, a, ".".toPath())
 
@@ -642,8 +597,7 @@ class PathTest {
     assertRelativeTo(b.normalized(), a, ".".toPath())
   }
 
-  @Test
-  fun relativeToRelative() {
+  test("relativeToRelative") {
     val a = "Desktop/documents/resume.txt".toPath()
     val b = "Desktop/documents/2021/taxes.txt".toPath()
     assertRelativeTo(a, b, "../2021/taxes.txt".toPath(), sameAsNio = false)
@@ -655,24 +609,21 @@ class PathTest {
     assertRelativeTo(d, c, "../../../documents/resume.txt".toPath(), sameAsNio = false)
   }
 
-  @Test
-  fun relativeToRelativeWithMiddleDots() {
+  test("relativeToRelativeWithMiddleDots") {
     val a = "Desktop/documents/a...n".toPath()
     val b = "Desktop/documents/m...z".toPath()
     assertRelativeTo(a, b, "../m...z".toPath())
     assertRelativeTo(b, a, "../a...n".toPath())
   }
 
-  @Test
-  fun relativeToRelativeWithMiddleDotsInCommonPrefix() {
+  test("relativeToRelativeWithMiddleDotsInCommonPrefix") {
     val a = "Desktop/documents/a...n/red".toPath()
     val b = "Desktop/documents/a...m/blue".toPath()
     assertRelativeTo(a, b, "../../a...m/blue".toPath())
     assertRelativeTo(b, a, "../../a...n/red".toPath())
   }
 
-  @Test
-  fun relativeToRelativeWithUpNavigationPrefix() {
+  test("relativeToRelativeWithUpNavigationPrefix") {
     // We can't navigate from 'taxes' to 'resumes' because we don't know the name of 'Documents'.
     //   /Users/jwilson/Documents/2021/Current
     //   /Users/jwilson/Documents/resumes
@@ -683,8 +634,7 @@ class PathTest {
     assertRelativeToFails(b, a, sameAsNio = false)
   }
 
-  @Test
-  fun relativeToRelativeDifferentSlashes() {
+  test("relativeToRelativeDifferentSlashes") {
     val a = "Desktop/documents/resume.txt".toPath()
     val b = "Desktop\\documents\\2021\\taxes.txt".toPath()
     assertRelativeTo(a, b, "../2021/taxes.txt".toPath(), sameAsNio = false)
@@ -696,8 +646,7 @@ class PathTest {
     assertRelativeTo(d, c, "..\\..\\..\\documents\\resume.txt".toPath(), sameAsNio = false)
   }
 
-  @Test
-  fun windowsUncPathsDoNotDotDot() {
+  test("windowsUncPathsDoNotDotDot") {
     assertEquals(
       """\\localhost\c$\Windows""",
       """\\localhost\c$\Windows""".toPath().toString(),
@@ -745,7 +694,7 @@ class PathTest {
     )
   }
 
-  @Test fun normalizeAbsolute() {
+  test("normalizeAbsolute") {
     assertEquals("/", "/.".toPath(normalize = true).toString())
     assertEquals("/", "/.".toPath(normalize = false).toString())
     assertEquals("/", "/..".toPath(normalize = true).toString())
@@ -763,7 +712,7 @@ class PathTest {
     assertEquals("/a/../b", "/../a/../b".toPath(normalize = false).toString())
   }
 
-  @Test fun normalizeRelative() {
+  test("normalizeRelative") {
     assertEquals(".", ".".toPath(normalize = true).toString())
     assertEquals(".", ".".toPath(normalize = false).toString())
     assertEquals("..", "..".toPath(normalize = true).toString())
@@ -781,7 +730,7 @@ class PathTest {
     assertEquals("../a/../b", "../a/../b".toPath(normalize = false).toString())
   }
 
-  @Test fun normalized() {
+  test("normalized") {
     val normalizedRoot = "/".toPath()
     assertEquals(normalizedRoot, "/a/..".toPath(normalize = true))
     assertEquals(normalizedRoot, "/a/..".toPath(normalize = false).normalized())

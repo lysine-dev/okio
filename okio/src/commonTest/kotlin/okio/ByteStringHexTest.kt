@@ -18,23 +18,23 @@ package okio
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertFailsWith
 import okio.ByteString.Companion.decodeHex
 
-class ByteStringHexTest {
-  @Test fun encodeHex() {
+val ByteStringHexTest by testSuite {
+  test("encodeHex") {
     assertThat(ByteString.of(0x0, 0x1, 0x2).hex()).isEqualTo("000102")
   }
 
-  @Test fun decodeHex() {
+  test("decodeHex") {
     assertThat("CAFEBABE".decodeHex())
       .isEqualTo(ByteString.of(-54, -2, -70, -66))
     assertThat("CAFEBABE".decodeHex(ignoreWhitespace = true))
       .isEqualTo(ByteString.of(-54, -2, -70, -66))
   }
 
-  @Test fun decodeHexIgnoreWhitespace() {
+  test("decodeHexIgnoreWhitespace") {
     assertFailsWith<IllegalArgumentException> {
       " C\tA\rFE\n B   AB\t\tE\r\n".decodeHex(ignoreWhitespace = false)
     }
@@ -48,7 +48,7 @@ class ByteStringHexTest {
       .isEqualTo(ByteString.of(-54, -2, -70, -66))
   }
 
-  @Test fun decodeHexOddNumberOfChars() {
+  test("decodeHexOddNumberOfChars") {
     assertFailsWith<IllegalArgumentException> {
       "aaa".decodeHex()
     }
@@ -60,7 +60,7 @@ class ByteStringHexTest {
     }
   }
 
-  @Test fun decodeHexInvalidChar() {
+  test("decodeHexInvalidChar") {
     assertFailsWith<IllegalArgumentException> {
       "a\u0000".decodeHex()
     }

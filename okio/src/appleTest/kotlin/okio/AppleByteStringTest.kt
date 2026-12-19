@@ -15,15 +15,15 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import platform.Foundation.NSData
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.dataUsingEncoding
 
-class AppleByteStringTest {
-  @Test fun nsDataToByteString() {
+val AppleByteStringTest by testSuite {
+  test("nsDataToByteString") {
     val data = ("Hello" as NSString).dataUsingEncoding(NSUTF8StringEncoding) as NSData
 
     @Suppress("DEPRECATION") // Ensure deprecated function continues to work.
@@ -34,7 +34,7 @@ class AppleByteStringTest {
     assertEquals("Hello", byteString.utf8())
   }
 
-  @Test fun emptyNsDataToByteString() {
+  test("emptyNsDataToByteString") {
     val data = ("" as NSString).dataUsingEncoding(NSUTF8StringEncoding) as NSData
 
     @Suppress("DEPRECATION") // Ensure deprecated function continues to work.

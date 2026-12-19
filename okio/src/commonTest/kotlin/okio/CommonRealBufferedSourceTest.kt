@@ -16,7 +16,7 @@
 
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
@@ -24,8 +24,8 @@ import kotlin.test.assertFailsWith
  * Tests solely for the behavior of RealBufferedSource's implementation. For generic
  * BufferedSource behavior use BufferedSourceTest.
  */
-class CommonRealBufferedSourceTest {
-  @Test fun indexOfStopsReadingAtLimit() {
+val CommonRealBufferedSourceTest by testSuite {
+  test("indexOfStopsReadingAtLimit") {
     val buffer = Buffer().writeUtf8("abcdef")
     val bufferedSource = (
       object : Source by buffer {
@@ -40,7 +40,7 @@ class CommonRealBufferedSourceTest {
     assertEquals(2, buffer.size)
   }
 
-  @Test fun requireTracksBufferFirst() {
+  test("requireTracksBufferFirst") {
     val source = Buffer()
     source.writeUtf8("bb")
 
@@ -52,7 +52,7 @@ class CommonRealBufferedSourceTest {
     assertEquals(2, source.size)
   }
 
-  @Test fun requireIncludesBufferBytes() {
+  test("requireIncludesBufferBytes") {
     val source = Buffer()
     source.writeUtf8("b")
 
@@ -63,7 +63,7 @@ class CommonRealBufferedSourceTest {
     assertEquals("ab", bufferedSource.buffer.readUtf8(2))
   }
 
-  @Test fun requireInsufficientData() {
+  test("requireInsufficientData") {
     val source = Buffer()
     source.writeUtf8("a")
 
@@ -74,7 +74,7 @@ class CommonRealBufferedSourceTest {
     }
   }
 
-  @Test fun requireReadsOneSegmentAtATime() {
+  test("requireReadsOneSegmentAtATime") {
     val source = Buffer()
     source.writeUtf8("a".repeat(Segment.SIZE))
     source.writeUtf8("b".repeat(Segment.SIZE))
@@ -86,7 +86,7 @@ class CommonRealBufferedSourceTest {
     assertEquals(Segment.SIZE.toLong(), bufferedSource.buffer.size)
   }
 
-  @Test fun skipReadsOneSegmentAtATime() {
+  test("skipReadsOneSegmentAtATime") {
     val source = Buffer()
     source.writeUtf8("a".repeat(Segment.SIZE))
     source.writeUtf8("b".repeat(Segment.SIZE))
@@ -96,7 +96,7 @@ class CommonRealBufferedSourceTest {
     assertEquals(Segment.SIZE.toLong() - 2L, bufferedSource.buffer.size)
   }
 
-  @Test fun skipTracksBufferFirst() {
+  test("skipTracksBufferFirst") {
     val source = Buffer()
     source.writeUtf8("bb")
 
@@ -108,7 +108,7 @@ class CommonRealBufferedSourceTest {
     assertEquals(2, source.size)
   }
 
-  @Test fun operationsAfterClose() {
+  test("operationsAfterClose") {
     val source = Buffer()
     val bufferedSource = (source as Source).buffer()
     bufferedSource.close()
@@ -135,7 +135,7 @@ class CommonRealBufferedSourceTest {
    * We don't want readAll to buffer an unbounded amount of data. Instead it
    * should buffer a segment, write it, and repeat.
    */
-  @Test fun readAllReadsOneSegmentAtATime() {
+  test("readAllReadsOneSegmentAtATime") {
     val write1 = Buffer().writeUtf8("a".repeat(Segment.SIZE))
     val write2 = Buffer().writeUtf8("b".repeat(Segment.SIZE))
     val write3 = Buffer().writeUtf8("c".repeat(Segment.SIZE))
@@ -154,7 +154,7 @@ class CommonRealBufferedSourceTest {
     )
   }
 
-  @Test fun readZeroBytesIntoBufferDoesNotRefillBuffer() {
+  test("readZeroBytesIntoBufferDoesNotRefillBuffer") {
     val source = Buffer()
     source.writeUtf8("abc")
 
@@ -168,7 +168,7 @@ class CommonRealBufferedSourceTest {
     assertEquals(3, source.size)
   }
 
-  @Test fun readZeroBytesIntoByteArrayDoesNotRefillBuffer() {
+  test("readZeroBytesIntoByteArrayDoesNotRefillBuffer") {
     val source = Buffer()
     source.writeUtf8("abc")
 

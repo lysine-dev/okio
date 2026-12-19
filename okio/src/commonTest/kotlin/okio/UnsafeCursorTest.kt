@@ -15,12 +15,12 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class UnsafeCursorTest {
-  @Test fun acquireForRead() {
+val UnsafeCursorTest by testSuite {
+  test("acquireForRead") {
     val buffer = Buffer()
     buffer.writeUtf8("xo".repeat(5000))
 
@@ -37,7 +37,7 @@ class UnsafeCursorTest {
     assertEquals("xo".repeat(5000), buffer.readUtf8())
   }
 
-  @Test fun acquireForWrite() {
+  test("acquireForWrite") {
     val buffer = Buffer()
     buffer.writeUtf8("xo".repeat(5000))
 
@@ -53,7 +53,7 @@ class UnsafeCursorTest {
     assertEquals("zz".repeat(5000), buffer.readUtf8())
   }
 
-  @Test fun expand() {
+  test("expand") {
     val buffer = Buffer()
 
     val cursor = buffer.readAndWriteUnsafe()
@@ -72,7 +72,7 @@ class UnsafeCursorTest {
     assertEquals(expected, actual)
   }
 
-  @Test fun resizeBuffer() {
+  test("resizeBuffer") {
     val buffer = Buffer()
 
     val cursor = buffer.readAndWriteUnsafe()
@@ -86,7 +86,7 @@ class UnsafeCursorTest {
     assertEquals("z".repeat(100), buffer.readUtf8())
   }
 
-  @Test fun testUnsafeCursorIsClosable() {
+  test("testUnsafeCursorIsClosable") {
     assertTrue(Closeable::class.isInstance(Buffer.UnsafeCursor()))
   }
 }
