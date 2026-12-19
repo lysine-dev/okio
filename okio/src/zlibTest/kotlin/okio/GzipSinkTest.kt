@@ -46,7 +46,6 @@ val GzipSinkTest by testSuite {
     }
     mockSink.assertLogContains("close()")
   }
-
 }
 
 private fun gunzip(gzipped: Buffer): Buffer {
