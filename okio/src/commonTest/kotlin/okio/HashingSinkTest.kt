@@ -105,15 +105,15 @@ val HashingSinkTest by testSuite {
       }
 
       test("multipleHashesHmacSha256") {
-        val hashingSink = hmacSha256(sink, HashingTest.HMAC_KEY)
+        val hashingSink = hmacSha256(sink, HMAC_KEY)
         source.writeUtf8("abc")
         hashingSink.write(source, 3L)
         val hash_abc = hashingSink.hash
-        assertEquals(HashingTest.HMAC_SHA256_abc, hash_abc)
+        assertEquals(HMAC_SHA256_abc, hash_abc)
         source.writeUtf8("def")
         hashingSink.write(source, 3L)
-        assertEquals(HashingTest.HMAC_SHA256_def, hashingSink.hash)
-        assertEquals(HashingTest.HMAC_SHA256_abc, hash_abc)
+        assertEquals(HMAC_SHA256_def, hashingSink.hash)
+        assertEquals(HMAC_SHA256_abc, hash_abc)
       }
 
       test("multipleSegments") {
