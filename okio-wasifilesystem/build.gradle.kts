@@ -56,9 +56,10 @@ configure<MavenPublishBaseExtension> {
  *
  * Note that this includes which file paths are exposed to the WASI sandbox.
  */
-val injectWasiInit by tasks.creating {
+val injectWasiInit by tasks.registering {
   dependsOn("compileTestDevelopmentExecutableKotlinWasmWasi")
   val moduleName = "${rootProject.name}-${project.name}-test"
+  val okio = rootDir
 
   val entryPointMjs = File(
     buildDir,
@@ -71,7 +72,6 @@ val injectWasiInit by tasks.creating {
     val base = File(System.getProperty("java.io.tmpdir"), "okio-wasifilesystem-test")
     val baseA = File(base, "a")
     val baseB = File(base, "b")
-    val okio = rootDir
     base.mkdirs()
     baseA.mkdirs()
     baseB.mkdirs()

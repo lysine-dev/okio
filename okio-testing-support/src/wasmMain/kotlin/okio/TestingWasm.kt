@@ -33,3 +33,6 @@ actual val FileSystem.allowReadsWhileWriting: Boolean
 actual var FileSystem.workingDirectory: Path
   get() = error("unexpected call")
   set(_) = error("unexpected call")
+
+// Be pessimistic: Wasm/JS has no file system and Wasm/WASI is sandboxed, preventing reliable OS detection.
+actual val platformSupportsFileCreationTimeChange: Boolean get() = false

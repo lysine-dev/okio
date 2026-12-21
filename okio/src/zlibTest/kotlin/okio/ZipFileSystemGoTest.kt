@@ -15,7 +15,7 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 import okio.Path.Companion.toPath
@@ -25,13 +25,12 @@ import okio.Path.Companion.toPath
  *
  * https://github.com/golang/go/blob/6f5d77454e31be8af11a7e2bcda36d200fda07c5/src/archive/zip/reader_test.go
  */
-class ZipFileSystemGoTest {
-  private val fileSystem = FileSystem.SYSTEM
-  private var base = okioRoot / "okio-testing-support" /
-    "src/commonMain/resources/go/src/archive/zip/testdata"
+val ZipFileSystemGoTest by testSuite {
+  test("timeWinzip") {
+    val fileSystem = FileSystem.SYSTEM
+    val base = okioRoot / "okio-testing-support" /
+      "src/commonMain/resources/go/src/archive/zip/testdata"
 
-  @Test
-  fun timeWinzip() {
     val zipFileSystem = fileSystem.openZip(base / "time-winzip.zip")
     val fileMetadata = zipFileSystem.metadata("test.txt".toPath())
     assertEquals(

@@ -16,14 +16,14 @@
 
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import okio.ByteString.Companion.toByteString
 
-class ByteStringMoreTests {
-  @Test fun arrayToByteString() {
+val ByteStringMoreTests by testSuite {
+  test("arrayToByteString") {
     val actual = byteArrayOf(1, 2, 3, 4).toByteString()
     val expected = ByteString.of(1, 2, 3, 4)
-    assertEquals(actual, expected)
+    assertEquals(expected, actual)
   }
 }

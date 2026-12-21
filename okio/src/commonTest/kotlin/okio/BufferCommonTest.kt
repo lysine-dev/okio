@@ -15,13 +15,13 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import okio.ByteString.Companion.encodeUtf8
 
-class BufferCommonTest {
+val BufferCommonTest by testSuite {
 
-  @Test fun copyToBuffer() {
+  test("copyToBuffer") {
     val source = Buffer()
     source.write("party".encodeUtf8())
 
@@ -31,7 +31,7 @@ class BufferCommonTest {
     assertEquals("party", source.readByteString().utf8())
   }
 
-  @Test fun copyToBufferWithOffset() {
+  test("copyToBufferWithOffset") {
     val source = Buffer()
     source.write("party".encodeUtf8())
 
@@ -41,7 +41,7 @@ class BufferCommonTest {
     assertEquals("party", source.readByteString().utf8())
   }
 
-  @Test fun copyToBufferWithByteCount() {
+  test("copyToBufferWithByteCount") {
     val source = Buffer()
     source.write("party".encodeUtf8())
 
@@ -51,7 +51,7 @@ class BufferCommonTest {
     assertEquals("party", source.readByteString().utf8())
   }
 
-  @Test fun copyToBufferWithOffsetAndByteCount() {
+  test("copyToBufferWithOffsetAndByteCount") {
     val source = Buffer()
     source.write("party".encodeUtf8())
 
@@ -61,24 +61,24 @@ class BufferCommonTest {
     assertEquals("party", source.readByteString().utf8())
   }
 
-  @Test fun completeSegmentByteCountOnEmptyBuffer() {
+  test("completeSegmentByteCountOnEmptyBuffer") {
     val buffer = Buffer()
     assertEquals(0, buffer.completeSegmentByteCount())
   }
 
-  @Test fun completeSegmentByteCountOnBufferWithFullSegments() {
+  test("completeSegmentByteCountOnBufferWithFullSegments") {
     val buffer = Buffer()
     buffer.writeUtf8("a".repeat(Segment.SIZE * 4))
     assertEquals((Segment.SIZE * 4).toLong(), buffer.completeSegmentByteCount())
   }
 
-  @Test fun completeSegmentByteCountOnBufferWithIncompleteTailSegment() {
+  test("completeSegmentByteCountOnBufferWithIncompleteTailSegment") {
     val buffer = Buffer()
     buffer.writeUtf8("a".repeat(Segment.SIZE * 4 - 10))
     assertEquals((Segment.SIZE * 3).toLong(), buffer.completeSegmentByteCount())
   }
 
-  @Test fun testHash() {
+  test("testHash") {
     val buffer = Buffer().apply { write("Kevin".encodeUtf8()) }
     with(buffer) {
       assertEquals("e043899daa0c7add37bc99792b2c045d6abbc6dc", sha1().hex())

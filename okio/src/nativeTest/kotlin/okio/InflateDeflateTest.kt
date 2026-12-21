@@ -15,16 +15,15 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import okio.ByteString.Companion.toByteString
 import platform.zlib.Z_BEST_COMPRESSION
 
-class InflateDeflateTest {
+val InflateDeflateTest by testSuite {
   /** The compressed data is 0.1% of the size of the original. */
-  @Test
-  fun deflateInflate_compressionRatio0_01() {
+  test("deflateInflate_compressionRatio0_01") {
     deflateInflate(
       contentList = Array(16) {
         ByteArray(1024 * 64) { 0 }.toByteString()
@@ -34,8 +33,7 @@ class InflateDeflateTest {
   }
 
   /** The compressed data is 100% of the size of the original. */
-  @Test
-  fun deflateInflate_compressionRatio100_0() {
+  test("deflateInflate_compressionRatio100_0") {
     deflateInflate(
       contentList = Array(16) {
         randomBytes(1024 * 64, seed = it)
@@ -45,8 +43,7 @@ class InflateDeflateTest {
   }
 
   /** The compressed data is 700% of the size of the original. */
-  @Test
-  fun deflateInflate_compressionRatio700_0() {
+  test("deflateInflate_compressionRatio700_0") {
     deflateInflate(
       contentList = Array(1024 * 64) {
         randomBytes(1, seed = it)
@@ -55,42 +52,41 @@ class InflateDeflateTest {
     )
   }
 
-  @Test
-  fun deflateInflateEmpty() {
+  test("deflateInflateEmpty") {
     deflateInflate(
       contentList = arrayOf(),
       goldenCompressedSize = 2,
     )
   }
+}
 
-  private fun deflateInflate(
-    contentList: Array<ByteString>,
-    goldenCompressedSize: Long,
-  ) {
-    val data = Buffer()
+private fun deflateInflate(
+  contentList: Array<ByteString>,
+  goldenCompressedSize: Long,
+) {
+  val data = Buffer()
 
-    val deflaterSink = DeflaterSink(
-      sink = data,
-      deflater = Deflater(level = Z_BEST_COMPRESSION, nowrap = true),
-    )
-    deflaterSink.buffer().use {
-      for (c in contentList) {
-        it.write(c)
-        it.flush()
-      }
+  val deflaterSink = DeflaterSink(
+    sink = data,
+    deflater = Deflater(level = Z_BEST_COMPRESSION, nowrap = true),
+  )
+  deflaterSink.buffer().use {
+    for (c in contentList) {
+      it.write(c)
+      it.flush()
     }
+  }
 
-    assertEquals(goldenCompressedSize, data.size)
+  assertEquals(goldenCompressedSize, data.size)
 
-    val inflaterSource = InflaterSource(
-      source = data,
-      inflater = Inflater(nowrap = true),
-    )
-    inflaterSource.buffer().use {
-      for (content in contentList) {
-        assertEquals(content, it.readByteString(content.size.toLong()))
-      }
-      assertTrue(it.exhausted())
+  val inflaterSource = InflaterSource(
+    source = data,
+    inflater = Inflater(nowrap = true),
+  )
+  inflaterSource.buffer().use {
+    for (content in contentList) {
+      assertEquals(content, it.readByteString(content.size.toLong()))
     }
+    assertTrue(it.exhausted())
   }
 }

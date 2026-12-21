@@ -15,6 +15,7 @@
  */
 package okio
 
+import kotlin.experimental.ExperimentalNativeApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toKString
 import platform.posix.getenv
@@ -23,3 +24,7 @@ actual fun isBrowser() = false
 
 @OptIn(ExperimentalForeignApi::class)
 actual fun getEnv(name: String): String? = getenv(name)?.toKString()
+
+@OptIn(ExperimentalNativeApi::class)
+actual val platformSupportsFileCreationTimeChange: Boolean
+  get() = Platform.osFamily !in setOf(OsFamily.LINUX, OsFamily.WINDOWS)

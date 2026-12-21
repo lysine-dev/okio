@@ -15,14 +15,13 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import okio.ByteString.Companion.encodeUtf8
 
-class TypedOptionsTest {
-  @Test
-  fun happyPath() {
+val TypedOptionsTest by testSuite {
+  test("happyPath") {
     val colors = listOf("Red", "Green", "Blue")
     val colorOptions = TypedOptions.of(colors) { it.lowercase().encodeUtf8() }
     val buffer = Buffer().writeUtf8("bluegreenyellow")
@@ -34,8 +33,7 @@ class TypedOptionsTest {
     assertEquals("yellow", buffer.snapshot().utf8())
   }
 
-  @Test
-  fun typedOptionsConstructor() {
+  test("typedOptionsConstructor") {
     val colors = listOf("Red", "Green", "Blue")
     val colorOptions = TypedOptions(
       colors,
@@ -50,8 +48,7 @@ class TypedOptionsTest {
     assertEquals("yellow", buffer.snapshot().utf8())
   }
 
-  @Test
-  fun typedOptionsConstructorEnforcesSizeMatch() {
+  test("typedOptionsConstructorEnforcesSizeMatch") {
     val colors = listOf("Red", "Green", "Blue")
     assertFailsWith<IllegalArgumentException> {
       TypedOptions(
@@ -61,8 +58,7 @@ class TypedOptionsTest {
     }
   }
 
-  @Test
-  fun listFunctionsWork() {
+  test("listFunctionsWork") {
     val colors = listOf("Red", "Green", "Blue")
     val colorOptions = TypedOptions.of(colors) { it.lowercase().encodeUtf8() }
     assertEquals(3, colorOptions.size)
@@ -78,8 +74,7 @@ class TypedOptionsTest {
    * Confirm we can mutate the collection used to create our [TypedOptions] without corrupting its
    * behavior.
    */
-  @Test
-  fun safeToMutateSourceCollectionAfterConstruction() {
+  test("safeToMutateSourceCollectionAfterConstruction") {
     val colors = mutableListOf("Red", "Green")
     val colorOptions = TypedOptions.of(colors) { it.lowercase().encodeUtf8() }
     colors[0] = "Black"

@@ -16,27 +16,27 @@
 
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 
-class CommonOkioKotlinTest {
-  @Test fun sourceBuffer() {
+val CommonOkioKotlinTest by testSuite {
+  test("sourceBuffer") {
     val source = Buffer().writeUtf8("a")
     val buffered = (source as Source).buffer()
-    assertEquals(buffered.readUtf8(), "a")
-    assertEquals(source.size, 0L)
+    assertEquals("a", buffered.readUtf8())
+    assertEquals(0L, source.size)
   }
 
-  @Test fun sinkBuffer() {
+  test("sinkBuffer") {
     val sink = Buffer()
     val buffered = (sink as Sink).buffer()
     buffered.writeUtf8("a")
-    assertEquals(sink.size, 0L)
+    assertEquals(0L, sink.size)
     buffered.flush()
-    assertEquals(sink.size, 1L)
+    assertEquals(1L, sink.size)
   }
 
-  @Test fun blackhole() {
+  test("blackhole") {
     blackholeSink().write(Buffer().writeUtf8("a"), 1L)
   }
 }

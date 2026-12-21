@@ -15,10 +15,14 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.TestPlatform
+import de.infix.testBalloon.framework.core.invocation
+import de.infix.testBalloon.framework.core.testPlatform
 import de.infix.testBalloon.framework.core.testSuite
 import kotlin.time.Clock
 
-val NativeSystemFileSystemTest by testSuite {
+val NativeSystemFileSystemTest by testSuite(testConfig = TestConfig.sequentialOnNative()) {
   fileSystemTests(
     newFixture = {
       FileSystemFixture(
@@ -34,3 +38,9 @@ val NativeSystemFileSystemTest by testSuite {
     },
   )
 }
+
+/**
+ * Makes file system tests run sequentially on Native targets due to flakiness.
+ */
+private fun TestConfig.sequentialOnNative() =
+  if (testPlatform.type == TestPlatform.Type.Native) invocation(TestConfig.Invocation.Sequential) else this

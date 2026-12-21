@@ -15,39 +15,40 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class ForwardingSourceTest {
-  val source = Buffer().writeUtf8("Delegate")
-
-  @Test
-  fun testForwardingSourceOverrides() {
-    val forwarder = "Forwarder"
-    val newSource = Buffer().writeUtf8(forwarder)
-    val forwardingSource = object : ForwardingSource(source) {
-      override fun read(sink: Buffer, byteCount: Long): Long {
-        return newSource.read(sink, byteCount)
+val ForwardingSourceTest by testSuite {
+  testFixture {
+    object {
+      val source = Buffer().writeUtf8("Delegate")
+    }
+  } asContextForEach {
+    test("testForwardingSourceOverrides") {
+      val forwarder = "Forwarder"
+      val newSource = Buffer().writeUtf8(forwarder)
+      val forwardingSource = object : ForwardingSource(source) {
+        override fun read(sink: Buffer, byteCount: Long): Long {
+          return newSource.read(sink, byteCount)
+        }
       }
+
+      assertEquals("Forwarder", forwardingSource.buffer().readUtf8())
     }
 
-    assertEquals("Forwarder", forwardingSource.buffer().readUtf8())
-  }
+    test("testForwardingSourceDelegates") {
+      val forwardingSource = object : ForwardingSource(source) {
+      }
 
-  @Test
-  fun testForwardingSourceDelegates() {
-    val forwardingSource = object : ForwardingSource(source) {
+      assertEquals("Delegate", forwardingSource.buffer().readUtf8())
     }
 
-    assertEquals("Delegate", forwardingSource.buffer().readUtf8())
-  }
+    test("testToString") {
+      val forwardingSource = object : ForwardingSource(source) {
+      }
 
-  @Test
-  fun testToString() {
-    val forwardingSource = object : ForwardingSource(source) {
+      assertTrue(forwardingSource.toString().endsWith("([text=Delegate])"))
     }
-
-    assertTrue(forwardingSource.toString().endsWith("([text=Delegate])"))
   }
 }

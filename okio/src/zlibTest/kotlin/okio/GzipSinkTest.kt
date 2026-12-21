@@ -15,13 +15,12 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.fail
 
-class GzipSinkTest {
-  @Test
-  fun gzipGunzip() {
+val GzipSinkTest by testSuite {
+  test("gzipGunzip") {
     val data = Buffer()
     val original = "It's a UNIX system! I know this!"
     data.writeUtf8(original)
@@ -33,8 +32,7 @@ class GzipSinkTest {
     assertEquals(original, inflated.readUtf8())
   }
 
-  @Test
-  fun closeWithExceptionWhenWritingAndClosing() {
+  test("closeWithExceptionWhenWritingAndClosing") {
     val mockSink = MockSink()
     mockSink.scheduleThrow(0, IOException("first"))
     mockSink.scheduleThrow(1, IOException("second"))
@@ -48,12 +46,12 @@ class GzipSinkTest {
     }
     mockSink.assertLogContains("close()")
   }
+}
 
-  private fun gunzip(gzipped: Buffer): Buffer {
-    val result = Buffer()
-    val source = GzipSource(gzipped)
-    while (source.read(result, Int.MAX_VALUE.toLong()) != -1L) {
-    }
-    return result
+private fun gunzip(gzipped: Buffer): Buffer {
+  val result = Buffer()
+  val source = GzipSource(gzipped)
+  while (source.read(result, Int.MAX_VALUE.toLong()) != -1L) {
   }
+  return result
 }

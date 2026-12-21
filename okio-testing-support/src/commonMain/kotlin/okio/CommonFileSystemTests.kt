@@ -41,7 +41,16 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
   newFixture: () -> T,
   extraTests: TestFixture.Scope<suspend T.(ExecutionScope) -> Unit>.() -> Unit = {},
 ) {
-  testFixture { newFixture() } asContextForEach {
+  testFixture {
+    newFixture()
+  } closeWith {
+    try {
+      fileSystem.exists(base)
+    } catch (_: IllegalStateException) {
+      return@closeWith
+    }
+    fileSystem.deleteRecursively(base)
+  } asContextForEach {
     test("doesNotExistsWithInvalidPathDoesNotThrow") {
       if (isNodeJsFileSystemOnWindows()) return@test
 
@@ -1409,7 +1418,6 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
       if (fileSystem.isFakeFileSystem) return@test
       if (fileSystem is ForwardingFileSystem) return@test
       if (isJimFileSystem()) return@test
-      if (!fileSystemHasGoodMetadata) return@test
 
       // These timestamps are hardcoded in the following Gradle tasks:
       //   :okio-testing-support:touchAbstractFileSystemTestFilesCreatedAt
@@ -1420,7 +1428,9 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
       val path = okioRoot / "okio-testing-support" / "build/AbstractFileSystemTestFiles/metadata.txt"
       val metadata = fileSystem.metadata(path)
       assertTrue(metadata.isRegularFile)
-      assertInRange(metadata.createdAt, createdAt, createdAt)
+      if (platformSupportsFileCreationTimeChange) {
+        assertInRange(metadata.createdAt, createdAt, createdAt)
+      }
       assertInRange(metadata.lastModifiedAt, lastModifiedAt, lastModifiedAt)
     }
 

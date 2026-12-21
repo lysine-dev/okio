@@ -103,4 +103,5 @@ expect fun assertRelativeToFails(
   sameAsNio: Boolean = true,
 ): IllegalArgumentException
 
+/** NOTE: This function may change global mutable state and must not be invoked concurrently. */
 expect fun <T> withUtc(block: () -> T): T

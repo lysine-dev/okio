@@ -15,7 +15,7 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -24,9 +24,8 @@ import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.toByteString
 
-class InflaterTest {
-  @Test
-  fun happyPath() {
+val InflaterTest by testSuite {
+  test("happyPath") {
     val expected = "God help us, we're in the hands of engineers."
     val inflater = Inflater()
     inflater.dataProcessor.apply {
@@ -54,8 +53,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun happyPathNoWrap() {
+  test("happyPathNoWrap") {
     val content = "God help us, we're in the hands of engineers."
     val inflater = Inflater(nowrap = true)
     inflater.dataProcessor.apply {
@@ -83,8 +81,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun inflateInParts() {
+  test("inflateInParts") {
     val content = "God help us, we're in the hands of engineers."
     val inflater = Inflater()
     inflater.dataProcessor.apply {
@@ -118,8 +115,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun inflateInsufficientSpaceInTarget() {
+  test("inflateInsufficientSpaceInTarget") {
     val targetBuffer = Buffer()
 
     val content = "God help us, we're in the hands of engineers."
@@ -157,8 +153,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun inflateEmptyContent() {
+  test("inflateEmptyContent") {
     val inflater = Inflater()
     inflater.dataProcessor.apply {
       source = "eJwDAAAAAAE=".decodeBase64()!!.toByteArray()
@@ -183,8 +178,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun inflateInPartsStartingWithEmptySource() {
+  test("inflateInPartsStartingWithEmptySource") {
     val content = "God help us, we're in the hands of engineers."
     val inflater = Inflater()
     val dataProcessor = inflater.dataProcessor
@@ -218,8 +212,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun inflateInvalidData() {
+  test("inflateInvalidData") {
     val inflater = Inflater()
     val dataProcessor = inflater.dataProcessor
     dataProcessor.apply {
@@ -241,8 +234,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun cannotInflateAfterEnd() {
+  test("cannotInflateAfterEnd") {
     val inflater = Inflater()
     inflater.end()
 
@@ -251,8 +243,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun cannotGetBytesWrittenAfterEnd() {
+  test("cannotGetBytesWrittenAfterEnd") {
     val inflater = Inflater()
     inflater.end()
 
@@ -261,8 +252,7 @@ class InflaterTest {
     }
   }
 
-  @Test
-  fun endIsIdemptent() {
+  test("endIsIdemptent") {
     val inflater = Inflater()
     inflater.end()
     inflater.end()
