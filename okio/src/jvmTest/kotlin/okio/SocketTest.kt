@@ -120,7 +120,7 @@ val SocketTest by testSuite {
           }
         }
 
-        test("readTimeout") {
+        sequentialTest("readTimeout") {
           val bufferedSource = socket.source.buffer()
           bufferedSource.timeout().timeout(500, TimeUnit.MILLISECONDS)
 
@@ -134,7 +134,7 @@ val SocketTest by testSuite {
         }
 
         /** Make a large-enough write to saturate the outgoing write buffer. */
-        test("writeTimeout") {
+        sequentialTest("writeTimeout") {
           val bufferedSink = socket.sink.buffer()
           bufferedSink.timeout().timeout(500, TimeUnit.MILLISECONDS)
 

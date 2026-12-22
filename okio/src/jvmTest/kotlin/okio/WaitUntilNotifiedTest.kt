@@ -15,6 +15,8 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.invocation
 import de.infix.testBalloon.framework.core.testSuite
 import java.io.InterruptedIOException
 import java.util.concurrent.ScheduledFuture
@@ -25,7 +27,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.fail
 
-val WaitUntilNotifiedTest by testSuite {
+val WaitUntilNotifiedTest by testSuite(
+  testConfig = TestConfig.invocation(TestConfig.Invocation.Sequential),
+) {
   for (factory in TimeoutFactory.entries) {
     testSuite(factory.name) {
       testFixture { WaitUntilNotifiedFixture(factory) } asContextForEach {
