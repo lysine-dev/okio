@@ -15,6 +15,8 @@
  */
 package okio
 
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import okio.ByteString.Companion.decodeHex
@@ -108,6 +110,34 @@ val HashingTest by testSuite {
       buffer.write(r32k)
       assertEquals(SHA256_r32k, buffer.sha256())
       assertEquals(r32k, buffer.readByteString())
+    }
+
+    // We had a bug report where our HMAC implementation grabbed the wrong key if the key was a
+    // [SegmentedByteString].
+    val lengthToHmac = mapOf(
+      1 to "bbdff571f85b4e5f7ce108f19f01f3ea42b5317e07d50ac285a24dd9ba2cfe9b".decodeHex(),
+      64 to "d8571baa7dcc97aa93a6378f04b48f8688cc4d0c074000f31f3a45569aaac652".decodeHex(),
+      65 to "fc235b74fa1de57abb495ca0dcec074a0982540c103fb0350d7e9662ccdef62e".decodeHex(),
+      10_000 to "b915f34e5fe7dca941409aec20032fce9eead2035bdf633ad748ccccf84990d6".decodeHex(),
+    )
+    for (byteStringFactory in ByteStringFactory.entries) {
+      for ((length, expectedHmac) in lengthToHmac) {
+        test("hmacKeyIsSegmentedByteString $byteStringFactory $length") {
+          val key = byteStringFactory.decodeHex(randomBytes(length).hex())
+          val input = randomBytes(1024 * 1024)
+
+          assertThat(input.hmacSha256(key)).isEqualTo(expectedHmac)
+          assertThat(Buffer().write(input).hmacSha256(key)).isEqualTo(expectedHmac)
+
+          val hashingSource = HashingSource.hmacSha256(Buffer().write(input), key)
+          hashingSource.buffer().readByteString()
+          assertThat(hashingSource.hash).isEqualTo(expectedHmac)
+
+          val hashingSink = HashingSink.hmacSha256(Buffer(), key)
+          hashingSink.write(Buffer().write(input), input.size.toLong())
+          assertThat(hashingSink.hash).isEqualTo(expectedHmac)
+        }
+      }
     }
   }
 }
