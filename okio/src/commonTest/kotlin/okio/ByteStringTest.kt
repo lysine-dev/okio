@@ -296,6 +296,7 @@ val ByteStringTest by testSuite {
         assertEquals("AA==", factory.encodeUtf8("\u0000").base64())
         assertEquals("AAA=", factory.encodeUtf8("\u0000\u0000").base64())
         assertEquals("AAAA", factory.encodeUtf8("\u0000\u0000\u0000").base64())
+        assertEquals("+/8=", "fbff".decodeHex().base64())
         assertEquals(
           "SG93IG1hbnkgbGluZXMgb2YgY29kZSBhcmUgdGhlcmU/ICdib3V0IDIgbWlsbGlvbi4=",
           factory.encodeUtf8("How many lines of code are there? 'bout 2 million.").base64(),
@@ -307,6 +308,7 @@ val ByteStringTest by testSuite {
         assertEquals("AA", factory.encodeUtf8("\u0000").base64(includePadding = false))
         assertEquals("AAA", factory.encodeUtf8("\u0000\u0000").base64(includePadding = false))
         assertEquals("AAAA", factory.encodeUtf8("\u0000\u0000\u0000").base64(includePadding = false))
+        assertEquals("+/8", "fbff".decodeHex().base64(includePadding = false))
         assertEquals(
           "SG93IG1hbnkgbGluZXMgb2YgY29kZSBhcmUgdGhlcmU/ICdib3V0IDIgbWlsbGlvbi4",
           factory.encodeUtf8("How many lines of code are there? 'bout 2 million.").base64(includePadding = false),
@@ -318,6 +320,7 @@ val ByteStringTest by testSuite {
         assertEquals("AA==", factory.encodeUtf8("\u0000").base64Url())
         assertEquals("AAA=", factory.encodeUtf8("\u0000\u0000").base64Url())
         assertEquals("AAAA", factory.encodeUtf8("\u0000\u0000\u0000").base64Url())
+        assertEquals("-_8=", "fbff".decodeHex().base64Url())
         assertEquals(
           "SG93IG1hbnkgbGluZXMgb2YgY29kZSBhcmUgdGhlcmU_ICdib3V0IDIgbWlsbGlvbi4=",
           factory.encodeUtf8("How many lines of code are there? 'bout 2 million.").base64Url(),
@@ -329,6 +332,7 @@ val ByteStringTest by testSuite {
         assertEquals("AA", factory.encodeUtf8("\u0000").base64Url(includePadding = false))
         assertEquals("AAA", factory.encodeUtf8("\u0000\u0000").base64Url(includePadding = false))
         assertEquals("AAAA", factory.encodeUtf8("\u0000\u0000\u0000").base64Url(includePadding = false))
+        assertEquals("-_8", "fbff".decodeHex().base64Url(includePadding = false))
         assertEquals(
           "SG93IG1hbnkgbGluZXMgb2YgY29kZSBhcmUgdGhlcmU_ICdib3V0IDIgbWlsbGlvbi4",
           factory.encodeUtf8("How many lines of code are there? 'bout 2 million.").base64Url(includePadding = false),
