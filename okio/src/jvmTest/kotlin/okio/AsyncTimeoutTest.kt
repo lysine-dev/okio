@@ -15,6 +15,8 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.invocation
 import de.infix.testBalloon.framework.core.testSuite
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -34,7 +36,9 @@ import org.junit.jupiter.api.Disabled
  * This test uses four timeouts of varying durations: 250ms, 500ms, 750ms and
  * 1000ms, named 'a', 'b', 'c' and 'd'.
  */
-val AsyncTimeoutTest by testSuite {
+val AsyncTimeoutTest by testSuite(
+  testConfig = TestConfig.invocation(TestConfig.Invocation.Sequential),
+) {
   testFixture {
     object {
       val timedOut = LinkedBlockingDeque<AsyncTimeout>()

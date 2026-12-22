@@ -95,7 +95,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals("hello", foldSink.readUtf8(5))
     }
 
-    test("foldUnblocksBlockedWrite") {
+    sequentialTest("foldUnblocksBlockedWrite") {
       val pipe = Pipe(4)
       val foldSink = Buffer()
 
@@ -161,7 +161,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertArrayEquals(data, sinkBuffer.readByteArray())
     }
 
-    test("honorsPipeSinkTimeoutOnWritingWhenItIsSmaller") {
+    sequentialTest("honorsPipeSinkTimeoutOnWritingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutWritingSink()
 
@@ -176,7 +176,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(biggerTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsUnderlyingTimeoutOnWritingWhenItIsSmaller") {
+    sequentialTest("honorsUnderlyingTimeoutOnWritingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutWritingSink()
 
@@ -191,7 +191,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(smallerTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsPipeSinkTimeoutOnFlushingWhenItIsSmaller") {
+    sequentialTest("honorsPipeSinkTimeoutOnFlushingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutFlushingSink()
 
@@ -206,7 +206,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(biggerTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsUnderlyingTimeoutOnFlushingWhenItIsSmaller") {
+    sequentialTest("honorsUnderlyingTimeoutOnFlushingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutFlushingSink()
 
@@ -221,7 +221,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(smallerTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsPipeSinkTimeoutOnClosingWhenItIsSmaller") {
+    sequentialTest("honorsPipeSinkTimeoutOnClosingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutClosingSink()
 
@@ -236,7 +236,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(biggerTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsUnderlyingTimeoutOnClosingWhenItIsSmaller") {
+    sequentialTest("honorsUnderlyingTimeoutOnClosingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutClosingSink()
 
@@ -251,7 +251,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(smallerTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsPipeSinkTimeoutOnWritingWhenUnderlyingSinkTimeoutIsZero") {
+    sequentialTest("honorsPipeSinkTimeoutOnWritingWhenUnderlyingSinkTimeoutIsZero") {
       val pipeSinkTimeoutNanos = smallerTimeoutNanos
 
       val pipe = Pipe(4)
@@ -267,7 +267,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(0L, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsUnderlyingSinkTimeoutOnWritingWhenPipeSinkTimeoutIsZero") {
+    sequentialTest("honorsUnderlyingSinkTimeoutOnWritingWhenPipeSinkTimeoutIsZero") {
       val underlyingSinkTimeoutNanos = smallerTimeoutNanos
 
       val pipe = Pipe(4)
@@ -283,7 +283,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingSinkTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsPipeSinkTimeoutOnFlushingWhenUnderlyingSinkTimeoutIsZero") {
+    sequentialTest("honorsPipeSinkTimeoutOnFlushingWhenUnderlyingSinkTimeoutIsZero") {
       val pipeSinkTimeoutNanos = smallerTimeoutNanos
 
       val pipe = Pipe(4)
@@ -299,7 +299,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(0L, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsUnderlyingSinkTimeoutOnFlushingWhenPipeSinkTimeoutIsZero") {
+    sequentialTest("honorsUnderlyingSinkTimeoutOnFlushingWhenPipeSinkTimeoutIsZero") {
       val underlyingSinkTimeoutNanos = smallerTimeoutNanos
 
       val pipe = Pipe(4)
@@ -315,7 +315,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingSinkTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsPipeSinkTimeoutOnClosingWhenUnderlyingSinkTimeoutIsZero") {
+    sequentialTest("honorsPipeSinkTimeoutOnClosingWhenUnderlyingSinkTimeoutIsZero") {
       val pipeSinkTimeoutNanos = smallerTimeoutNanos
 
       val pipe = Pipe(4)
@@ -331,7 +331,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(0L, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsUnderlyingSinkTimeoutOnClosingWhenPipeSinkTimeoutIsZero") {
+    sequentialTest("honorsUnderlyingSinkTimeoutOnClosingWhenPipeSinkTimeoutIsZero") {
       val underlyingSinkTimeoutNanos = smallerTimeoutNanos
 
       val pipe = Pipe(4)
@@ -347,7 +347,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingSinkTimeoutNanos, underlying.timeout().timeoutNanos())
     }
 
-    test("honorsPipeSinkDeadlineOnWritingWhenItIsSmaller") {
+    sequentialTest("honorsPipeSinkDeadlineOnWritingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutWritingSink()
 
@@ -363,7 +363,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsPipeSinkDeadlineOnWritingWhenUnderlyingSinkHasNoDeadline") {
+    sequentialTest("honorsPipeSinkDeadlineOnWritingWhenUnderlyingSinkHasNoDeadline") {
       val deadlineNanos = smallerDeadlineNanos
 
       val pipe = Pipe(4)
@@ -380,7 +380,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertFalse(underlying.timeout().hasDeadline())
     }
 
-    test("honorsUnderlyingSinkDeadlineOnWritingWhenItIsSmaller") {
+    sequentialTest("honorsUnderlyingSinkDeadlineOnWritingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutWritingSink()
 
@@ -396,7 +396,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsUnderlyingSinkDeadlineOnWritingWhenPipeSinkHasNoDeadline") {
+    sequentialTest("honorsUnderlyingSinkDeadlineOnWritingWhenPipeSinkHasNoDeadline") {
       val deadlineNanos = smallerDeadlineNanos
 
       val pipe = Pipe(4)
@@ -414,7 +414,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsPipeSinkDeadlineOnFlushingWhenItIsSmaller") {
+    sequentialTest("honorsPipeSinkDeadlineOnFlushingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutFlushingSink()
 
@@ -430,7 +430,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsPipeSinkDeadlineOnFlushingWhenUnderlyingSinkHasNoDeadline") {
+    sequentialTest("honorsPipeSinkDeadlineOnFlushingWhenUnderlyingSinkHasNoDeadline") {
       val deadlineNanos = smallerDeadlineNanos
 
       val pipe = Pipe(4)
@@ -447,7 +447,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertFalse(underlying.timeout().hasDeadline())
     }
 
-    test("honorsUnderlyingSinkDeadlineOnFlushingWhenItIsSmaller") {
+    sequentialTest("honorsUnderlyingSinkDeadlineOnFlushingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutFlushingSink()
 
@@ -463,7 +463,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsUnderlyingSinkDeadlineOnFlushingWhenPipeSinkHasNoDeadline") {
+    sequentialTest("honorsUnderlyingSinkDeadlineOnFlushingWhenPipeSinkHasNoDeadline") {
       val deadlineNanos = smallerDeadlineNanos
 
       val pipe = Pipe(4)
@@ -481,7 +481,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsPipeSinkDeadlineOnClosingWhenItIsSmaller") {
+    sequentialTest("honorsPipeSinkDeadlineOnClosingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutClosingSink()
 
@@ -497,7 +497,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsPipeSinkDeadlineOnClosingWhenUnderlyingSinkHasNoDeadline") {
+    sequentialTest("honorsPipeSinkDeadlineOnClosingWhenUnderlyingSinkHasNoDeadline") {
       val deadlineNanos = smallerDeadlineNanos
 
       val pipe = Pipe(4)
@@ -514,7 +514,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertFalse(underlying.timeout().hasDeadline())
     }
 
-    test("honorsUnderlyingSinkDeadlineOnClosingWhenItIsSmaller") {
+    sequentialTest("honorsUnderlyingSinkDeadlineOnClosingWhenItIsSmaller") {
       val pipe = Pipe(4)
       val underlying = TimeoutClosingSink()
 
@@ -530,7 +530,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       assertEquals(underlyingOriginalDeadline, underlying.timeout().deadlineNanoTime())
     }
 
-    test("honorsUnderlyingSinkDeadlineOnClosingWhenPipeSinkHasNoDeadline") {
+    sequentialTest("honorsUnderlyingSinkDeadlineOnClosingWhenPipeSinkHasNoDeadline") {
       val deadlineNanos = smallerDeadlineNanos
 
       val pipe = Pipe(4)
@@ -556,7 +556,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       }
     }
 
-    test("sinkWriteThrowsIOExceptionUnblockBlockedWriter") {
+    sequentialTest("sinkWriteThrowsIOExceptionUnblockBlockedWriter") {
       val pipe = Pipe(4)
 
       val foldFuture = executorService.schedule(500.milliseconds) {
@@ -684,7 +684,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       pipe.sink.close()
     }
 
-    test("cancelInterruptsSinkWrite") {
+    sequentialTest("cancelInterruptsSinkWrite") {
       val pipe = Pipe(8)
 
       executorService.schedule(smallerTimeoutNanos.nanoseconds) {
@@ -724,7 +724,7 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
       pipe.source.close()
     }
 
-    test("cancelInterruptsSourceRead") {
+    sequentialTest("cancelInterruptsSourceRead") {
       val pipe = Pipe(8)
 
       executorService.schedule(smallerTimeoutNanos.nanoseconds) {
