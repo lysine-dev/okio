@@ -15,6 +15,8 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.invocation
 import de.infix.testBalloon.framework.core.testSuite
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -85,7 +87,10 @@ val CommonBufferTest by testSuite {
     assertEquals(0, buffer.size)
   }
 
-  test("fillAndDrainPool") {
+  test(
+    "fillAndDrainPool",
+    testConfig = TestConfig.invocation(TestConfig.Invocation.Sequential),
+  ) {
     val buffer = Buffer()
 
     // Take 2 * MAX_SIZE segments. This will drain the pool, even if other tests filled it.
@@ -267,6 +272,54 @@ val CommonBufferTest by testSuite {
     source.writeUtf8("abcd")
     sink.write(source, 2)
     assertEquals("ab", sink.readUtf8(2))
+  }
+
+  test("copyDoesNotObserveWritesToOriginal") {
+    val original = Buffer()
+    val copy = original.copy()
+    original.writeUtf8("abc")
+    assertEquals(0, copy.size)
+  }
+
+  test("copyDoesNotObserveReadsFromOriginal") {
+    val original = Buffer()
+    original.writeUtf8("abc")
+    val copy = original.copy()
+    assertEquals("abc", original.readUtf8(3))
+    assertEquals(3, copy.size)
+    assertEquals("ab", copy.readUtf8(2))
+  }
+
+  test("originalDoesNotObserveWritesToCopy") {
+    val original = Buffer()
+    val copy = original.copy()
+    copy.writeUtf8("abc")
+    assertEquals(0, original.size)
+  }
+
+  test("originalDoesNotObserveReadsFromCopy") {
+    val original = Buffer()
+    original.writeUtf8("abc")
+    val copy = original.copy()
+    assertEquals("abc", copy.readUtf8(3))
+    assertEquals(3, original.size)
+    assertEquals("ab", original.readUtf8(2))
+  }
+
+  test("copyMultipleSegments") {
+    val original = Buffer()
+    original.writeUtf8("a".repeat(Segment.SIZE * 3))
+    val copy = original.copy()
+    original.writeUtf8("b".repeat(Segment.SIZE * 3))
+    copy.writeUtf8("c".repeat(Segment.SIZE * 3))
+    assertEquals(
+      "a".repeat(Segment.SIZE * 3) + "b".repeat(Segment.SIZE * 3),
+      original.readUtf8((Segment.SIZE * 6).toLong()),
+    )
+    assertEquals(
+      "a".repeat(Segment.SIZE * 3) + "c".repeat(Segment.SIZE * 3),
+      copy.readUtf8((Segment.SIZE * 6).toLong()),
+    )
   }
 
   @Suppress("ReplaceAssertBooleanWithAssertEquality")
