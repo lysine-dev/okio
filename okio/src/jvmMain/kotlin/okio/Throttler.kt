@@ -45,7 +45,7 @@ class Throttler internal constructor(
    * The nanoTime that we've consumed all bytes through. This is never greater than the current
    * nanoTime plus maxByteCount.
    */
-  private var allocatedUntil: Long = getCurrentNanoTime()
+  private var allocatedUntil: Long = 0L
   private var bytesPerSecond: Long = 0L
   private var waitByteCount: Long = 8 * 1024 // 8 KiB.
   private var maxByteCount: Long = 256 * 1024 // 256 KiB.
@@ -67,7 +67,18 @@ class Throttler internal constructor(
       require(waitByteCount > 0)
       require(maxByteCount >= waitByteCount)
 
-      this.allocatedUntil = getCurrentNanoTime()
+      when {
+        bytesPerSecond == 0L -> {}
+        this.bytesPerSecond == 0L -> this.allocatedUntil = getCurrentNanoTime()
+        bytesPerSecond > this.bytesPerSecond -> {
+          val now = getCurrentNanoTime()
+          val nanosAtOldRate = allocatedUntil - now
+          val bytesAtOldRate = nanosAtOldRate * this.bytesPerSecond / 1_000_000_000L
+          val bytesAtNewRate = bytesAtOldRate.coerceAtMost(maxByteCount)
+          val nanosAtNewRate = bytesAtNewRate * 1_000_000_000L / bytesPerSecond
+          this.allocatedUntil = now + nanosAtNewRate
+        }
+      }
       this.bytesPerSecond = bytesPerSecond
       this.waitByteCount = waitByteCount
       this.maxByteCount = maxByteCount

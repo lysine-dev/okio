@@ -54,28 +54,126 @@ class ThrottlerTakeTest {
     assertElapsed(250L)
   }
 
-  @Test fun rateMustBeAppliedImmediately() {
-    val firstRate = 1 * 1024L // 1 KiB/s
-    val secondRate = 10 * 1024L // 10 KiB/s
+  /**
+   * When the rate increases, we can immediately send the delta between the old limit and the new
+   * limit, even if we were previously at the old limit.
+   */
+  @Test fun rateIncreasesFromMax() {
+    val slowRate = 2000L // 2,000 bytes/s
+    val fastRate = 10 * 1000L // 10,000 bytes/s
 
     // initial rate
     throttler.bytesPerSecond(
-      bytesPerSecond = firstRate,
-      waitByteCount = firstRate,
-      maxByteCount = firstRate,
+      bytesPerSecond = slowRate,
+      waitByteCount = slowRate,
+      maxByteCount = slowRate,
     )
-    take(firstRate)
+    take(slowRate)
     assertElapsed(0L)
 
     // increase the rate
     throttler.bytesPerSecond(
-      bytesPerSecond = secondRate,
-      waitByteCount = secondRate,
-      maxByteCount = secondRate,
+      bytesPerSecond = fastRate,
+      waitByteCount = fastRate,
+      maxByteCount = fastRate,
     )
-    // take should immediately return our requested byte count without waiting
-    take(secondRate)
+    // take should immediately return our immediately-available byte count without waiting
+    take(fastRate - slowRate)
     assertElapsed(0L)
+
+    // further bytes require waiting
+    take(fastRate)
+    assertElapsed(1000L)
+  }
+
+  /** If the rate increases when we weren't being throttled, data transmitted is still honored. */
+  @Test fun rateIncreaseProrates() {
+    val slowRate = 2000L // 2,000 bytes/s
+    val fastRate = 10 * 1000L // 10,000 bytes/s
+
+    // initial rate
+    throttler.bytesPerSecond(
+      bytesPerSecond = slowRate,
+      waitByteCount = slowRate,
+      maxByteCount = slowRate,
+    )
+    take(slowRate / 2)
+    assertElapsed(0L)
+
+    // increase the rate
+    throttler.bytesPerSecond(
+      bytesPerSecond = fastRate,
+      waitByteCount = fastRate,
+      maxByteCount = fastRate,
+    )
+    // take should immediately return our immediately-available byte count without waiting
+    take(fastRate - slowRate / 2)
+    assertElapsed(0L)
+
+    // further bytes require waiting
+    take(fastRate)
+    assertElapsed(1000L)
+  }
+
+  /** If we were at the limit when the rate decreased, we're still at the limit. */
+  @Test fun rateDecreasesFromMax() {
+    val slowRate = 2000L // 2,000 bytes/s
+    val fastRate = 10 * 1000L // 10,000 bytes/s
+
+    // initial rate
+    throttler.bytesPerSecond(
+      bytesPerSecond = fastRate,
+      waitByteCount = fastRate,
+      maxByteCount = fastRate,
+    )
+    take(fastRate)
+    assertElapsed(0L)
+
+    // decrease the rate
+    throttler.bytesPerSecond(
+      bytesPerSecond = slowRate,
+      waitByteCount = slowRate,
+      maxByteCount = slowRate,
+    )
+    // we have to wait to send new data
+    take(slowRate)
+    assertElapsed(1000L)
+
+    // further bytes require waiting
+    take(slowRate)
+    assertElapsed(1000L)
+  }
+
+  /**
+   * If we had transmitted data when the limit was decreased, previously-transmitted data is counted
+   * against the faster of the two limits.
+   */
+  @Test fun rateDecreasesProrates() {
+    val slowRate = 2000L // 2,000 bytes/s
+    val fastRate = 10 * 1000L // 10,000 bytes/s
+
+    // initial rate
+    throttler.bytesPerSecond(
+      bytesPerSecond = fastRate,
+      waitByteCount = fastRate,
+      maxByteCount = fastRate,
+    )
+    take(fastRate / 2)
+    assertElapsed(0L)
+
+    // decrease the rate
+    throttler.bytesPerSecond(
+      bytesPerSecond = slowRate,
+      waitByteCount = slowRate,
+      maxByteCount = slowRate,
+    )
+    // we have to wait to send new data
+    take(slowRate)
+    assertElapsed(500L)
+
+    // further bytes require waiting
+    take(slowRate)
+    assertElapsed(1000L)
   }
 
   @Test fun takeFullyTimeElapsed() {
