@@ -84,7 +84,7 @@ internal actual constructor(
   actual open fun base64Url(includePadding: Boolean): String = commonBase64Url(includePadding = includePadding)
 
   @Deprecated(message = "for binary compatibility", level = DeprecationLevel.HIDDEN)
-  fun base64Url(): String = commonBase64(includePadding = true)
+  fun base64Url(): String = commonBase64Url(includePadding = true)
 
   actual open fun hex(): String = commonHex()
 
