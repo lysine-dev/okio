@@ -162,5 +162,7 @@ internal suspend fun SequenceScope<Path>.collectRecursively(
 @Throws(IOException::class)
 internal fun FileSystem.symlinkTarget(path: Path): Path? {
   val target = metadata(path).symlinkTarget ?: return null
-  return path.parent!!.div(target)
+  if (target.isAbsolute) return target
+  val parent = path.parent ?: return null
+  return (parent / target).normalized()
 }
