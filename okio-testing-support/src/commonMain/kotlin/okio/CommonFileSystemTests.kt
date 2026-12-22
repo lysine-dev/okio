@@ -15,6 +15,9 @@
  */
 package okio
 
+import assertk.assertThat
+import assertk.assertions.hasMessage
+import assertk.assertions.isEqualTo
 import de.infix.testBalloon.framework.core.Test.ExecutionScope
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.TestFixture
@@ -588,6 +591,30 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
 
       val sequence = fileSystem.listRecursively(base, followSymlinks = true)
       assertEquals(listOf(baseA, baseAA, baseB, baseBA), sequence.toList())
+    }
+
+    // Confirm we detect symlink cycles if the cycle includes the enclosing directory of the call
+    // to listRecursively().
+    test("listRecursivelyFollowsSymlinksWithSymlinkToEnclosingDirectory") {
+      if (!supportsSymlink()) return@test
+
+      val baseA = base / "a"
+      val baseAB = base / "a" / "b"
+      val baseAC = base / "a" / "c"
+      fileSystem.createDirectories(baseA)
+      baseAB.writeUtf8("ab")
+      fileSystem.createSymlink(baseAC, base)
+
+      val iterator = fileSystem.listRecursively(baseA, followSymlinks = true).iterator()
+      assertThat(iterator.next()).isEqualTo(base / "a" / "b")
+      assertThat(iterator.next()).isEqualTo(base / "a" / "c")
+      assertThat(iterator.next()).isEqualTo(base / "a" / "c" / "a")
+      assertThat(iterator.next()).isEqualTo(base / "a" / "c" / "a" / "b")
+      assertThat(iterator.next()).isEqualTo(base / "a" / "c" / "a" / "c")
+      val e = assertFailsWith<IOException> {
+        iterator.next()
+      }
+      assertThat(e).hasMessage("symlink cycle at ${base / "a" / "c" / "a" / "c"}")
     }
 
     test("listRecursivelyDoesNotFollowSymlinks") {
@@ -1376,6 +1403,19 @@ fun <T : FileSystemFixture> TestSuiteScope.fileSystemTests(
       val linkB = base / "linkB"
       fileSystem.createSymlink(linkA, linkB)
       fileSystem.createSymlink(linkB, linkA)
+
+      fileSystem.deleteRecursively(base)
+      assertFalse(fileSystem.exists(base))
+    }
+
+    test("deleteRecursivelyWithMultipleLinksToASingleTarget") {
+      if (!supportsSymlink()) return@test
+
+      val linkA = base / "linkA"
+      val linkB = base / "linkB"
+      val target = base / "target"
+      fileSystem.createSymlink(linkA, target)
+      fileSystem.createSymlink(linkB, target)
 
       fileSystem.deleteRecursively(base)
       assertFalse(fileSystem.exists(base))
