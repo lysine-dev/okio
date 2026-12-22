@@ -1,7 +1,7 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
-import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
   kotlin("multiplatform")
@@ -12,61 +12,32 @@ plugins {
 }
 
 kotlin {
-  jvm {
-  }
-  if (kmpJsEnabled) {
-    js {
-      compilerOptions {
-        moduleKind = JsModuleKind.MODULE_UMD
-        sourceMap = true
-      }
-      nodejs {
-        testTask {
-          useMocha {
-            timeout = "30s"
-          }
-        }
-      }
-      browser {
+  // Add support for wasmWasi when https://github.com/Kotlin/kotlinx-datetime/issues/324 is resolved.
+  configureOrCreateOkioPlatforms(wasi = false)
+
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  applyHierarchyTemplate {
+    common {
+      withJvm()
+      group("nonJvm") {
+        withJs()
+        withNative()
+        group("wasm") { withWasmJs() }
       }
     }
   }
-  if (kmpNativeEnabled) {
-    configureOrCreateNativePlatforms()
-  }
+
   sourceSets {
     all {
       languageSettings.apply {
         optIn("kotlin.time.ExperimentalTime")
       }
     }
-    val commonMain by getting {
+    commonMain {
       dependencies {
         api(libs.kotlin.time)
         api(projects.okio)
       }
-    }
-    val commonTest by getting
-    if (kmpWasmEnabled) {
-      // Add support for wasmWasi when https://github.com/Kotlin/kotlinx-datetime/issues/324 is resolved.
-      configureOrCreateWasmPlatform(wasi = false)
-      createSourceSet("wasmMain", parent = commonMain, children = listOf("wasmJs"))
-      createSourceSet("wasmTest", parent = commonTest, children = listOf("wasmJs"))
-    }
-
-    val nonJvmMain by creating {
-      dependsOn(commonMain)
-    }
-    if (kmpJsEnabled) {
-      getByName("jsMain").dependsOn(nonJvmMain)
-    }
-    if (kmpNativeEnabled) {
-      for (childTarget in nativeTargets) {
-        get("${childTarget}Main").dependsOn(nonJvmMain)
-      }
-    }
-    if (kmpWasmEnabled) {
-      getByName("wasmMain").dependsOn(nonJvmMain)
     }
   }
 }
