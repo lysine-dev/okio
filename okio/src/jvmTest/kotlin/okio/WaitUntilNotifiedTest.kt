@@ -17,6 +17,7 @@ package okio
 
 import de.infix.testBalloon.framework.core.testSuite
 import java.io.InterruptedIOException
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 import okio.TestUtil.isWindows
@@ -199,15 +200,23 @@ private class WaitUntilNotifiedFixture(factory: TimeoutFactory) : AutoCloseable 
   val testExecutor = TestExecutor(0)
 
   /** Returns the nanotime in milliseconds as a double for measuring timeouts.  */
-  fun now() = System.nanoTime() / 1_000_000.0
+  fun now(): Double {
+    return System.nanoTime() / 1_000_000.0
+  }
 
   /**
    * Fails the test unless the time from start until now is duration, accepting differences in
    * -50..+450 milliseconds.
    */
-  fun assertElapsed(duration: Double, start: Double) = assertEquals(duration, now() - start - 200.0, 250.0)
+  fun assertElapsed(duration: Double, start: Double) {
+    assertEquals(duration, now() - start - 200.0, 250.0)
+  }
 
-  fun Timeout.cancelLater(delay: Long) = testExecutor.schedule(delay.milliseconds) { cancel() }
+  fun Timeout.cancelLater(delay: Long): ScheduledFuture<Unit> {
+    return testExecutor.schedule(delay.milliseconds) {
+      cancel()
+    }
+  }
 
   override fun close() = testExecutor.close()
 }

@@ -25,27 +25,17 @@ import org.junit.jupiter.api.Assertions
 /**
  * Check the [Hmac] implementation against the reference [Mac] JVM implementation.
  */
-
 val HmacTest by testSuite {
-  fun hmac(algorithm: String, key: ByteArray, bytes: ByteArray) =
-    Mac.getInstance(algorithm).apply { init(SecretKeySpec(key, algorithm)) }.doFinal(bytes)
-
   val testCases = KeySize.entries.flatMap { k ->
     DataSize.entries.flatMap { d ->
-      Algorithm.entries.map { a -> Triple(k, d, a) }
+      Algorithm.entries.map { a -> TestCase(k, d, a) }
     }
   }
 
-  for ((keySize, dataSize, algorithm) in testCases) {
-    testSuite("${keySize}_${dataSize}_$algorithm") {
+  for (testCase in testCases) {
+    testSuite(testCase.toString()) {
       testFixture {
-        object {
-          val random = Random(682741861446)
-          val key = random.nextBytes(keySize.size)
-          val bytes = random.nextBytes(dataSize.size)
-          val mac = algorithm.HmacFactory(ByteString(key))
-          val expected = hmac(algorithm.algorithmName, key, bytes)
-        }
+        TestFixture(testCase)
       } asContextForEach {
         test("hmac") {
           mac.update(bytes)
@@ -81,4 +71,26 @@ enum class Algorithm(
   Sha1("HmacSha1", Hmac.Companion::sha1),
   Sha256("HmacSha256", Hmac.Companion::sha256),
   Sha512("HmacSha512", Hmac.Companion::sha512),
+}
+
+class TestCase(
+  val keySize: KeySize,
+  val dataSize: DataSize,
+  val algorithm: Algorithm,
+) {
+  override fun toString() = "${keySize}_${dataSize}_$algorithm"
+}
+
+internal class TestFixture(testCase: TestCase) {
+  val random = Random(682741861446)
+  val key = random.nextBytes(testCase.keySize.size)
+  val bytes = random.nextBytes(testCase.dataSize.size)
+  val mac = testCase.algorithm.HmacFactory(ByteString(key))
+  val expected = hmac(testCase.algorithm.algorithmName, key, bytes)
+}
+
+private fun hmac(algorithm: String, key: ByteArray, bytes: ByteArray): ByteArray? {
+  val mac = Mac.getInstance(algorithm)
+  mac.init(SecretKeySpec(key, algorithm))
+  return mac.doFinal(bytes)
 }

@@ -1250,15 +1250,10 @@ val CommonBufferedSourceTest by testSuite {
   }
 }
 
-private class CommonBufferedSourceFixture(factory: BufferedSourceFactory) : AutoCloseable {
-  val sink: BufferedSink
-  val source: BufferedSource
-
-  init {
-    val pipe = factory.pipe()
-    sink = pipe.sink
-    source = pipe.source
-  }
+private class CommonBufferedSourceFixture(factory: BufferedSourceFactory) {
+  val pipe = factory.pipe()
+  val sink = pipe.sink
+  val source = pipe.source
 
   fun assertLongHexString(s: String, expected: Long) {
     sink.writeUtf8(s)
@@ -1274,9 +1269,5 @@ private class CommonBufferedSourceFixture(factory: BufferedSourceFactory) : Auto
     val actual = source.readDecimalLong()
     assertEquals(expected, actual, "$s --> $expected")
     assertEquals("zzz", source.readUtf8())
-  }
-
-  override fun close() {
-    runCatching { source.buffer.clear() }
   }
 }

@@ -48,8 +48,6 @@ import okio.testDirectory
 
 val ResourceFileSystemTest by testSuite {
   val fileSystem = FileSystem.RESOURCES as ResourceFileSystem
-  fun Package.toPath(): Path = name.replace(".", "/").toPath()
-
   testDirectory(FileSystem.SYSTEM) asParameterForEach {
     test("testResourceA") {
       val path = "okio/resourcefilesystem/a.txt".toPath()
@@ -493,6 +491,8 @@ val ResourceFileSystemTest by testSuite {
     }
   }
 }
+
+private fun Package.toPath(): Path = name.replace(".", "/").toPath()
 
 private val KClass<*>.packagePath: Path?
   get() = qualifiedName?.replace(".", "/")?.toPath()?.parent

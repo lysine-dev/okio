@@ -185,8 +185,8 @@ private fun TestSuiteScope.fakeFileSystemTests(newFixture: () -> FakeFileSystemF
 
         assertEquals(
           """
-      |expected 0 open files, but found:
-      |    $path
+          |expected 0 open files, but found:
+          |    $path
           """.trimMargin(),
           exception.message,
         )
@@ -206,8 +206,8 @@ private fun TestSuiteScope.fakeFileSystemTests(newFixture: () -> FakeFileSystemF
 
         assertEquals(
           """
-      |expected 0 open files, but found:
-      |    $path
+          |expected 0 open files, but found:
+          |    $path
           """.trimMargin(),
           exception.message,
         )
