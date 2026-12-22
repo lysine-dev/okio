@@ -116,7 +116,12 @@ internal suspend fun SequenceScope<Path>.collectRecursively(
     yield(path)
   }
 
-  val children = fileSystem.listOrNull(path) ?: listOf()
+  val children = try {
+    fileSystem.listOrNull(path) ?: listOf()
+  } catch (_: IOException) {
+    listOf() // If we can't list the children, assume there aren't any.
+  }
+
   if (children.isNotEmpty()) {
     // Figure out if path is a symlink. If it is a symlink, find what it ultimately links to.
     var isSymlink = false
