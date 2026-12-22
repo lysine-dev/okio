@@ -15,19 +15,18 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.testSuite
 import java.io.IOException
 import okio.TestUtil.SEGMENT_SIZE
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.fail
-import org.junit.jupiter.api.Test
 
 /**
  * Tests solely for the behavior of RealBufferedSink's implementation. For generic
  * BufferedSink behavior use BufferedSinkTest.
  */
-class BufferedSinkJavaTest {
-  @Test
-  fun inputStreamCloses() {
+val BufferedSinkJavaTest by testSuite {
+  test("inputStreamCloses") {
     val sink = (Buffer() as Sink).buffer()
     val out = sink.outputStream()
     out.close()
@@ -39,8 +38,7 @@ class BufferedSinkJavaTest {
     }
   }
 
-  @Test
-  fun bufferedSinkEmitsTailWhenItIsComplete() {
+  test("bufferedSinkEmitsTailWhenItIsComplete") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("a".repeat(SEGMENT_SIZE - 1))
@@ -50,8 +48,7 @@ class BufferedSinkJavaTest {
     assertEquals(0, bufferedSink.buffer.size)
   }
 
-  @Test
-  fun bufferedSinkEmitMultipleSegments() {
+  test("bufferedSinkEmitMultipleSegments") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("a".repeat(SEGMENT_SIZE * 4 - 1))
@@ -59,8 +56,7 @@ class BufferedSinkJavaTest {
     assertEquals((SEGMENT_SIZE - 1).toLong(), bufferedSink.buffer.size)
   }
 
-  @Test
-  fun bufferedSinkFlush() {
+  test("bufferedSinkFlush") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeByte('a'.code)
@@ -70,8 +66,7 @@ class BufferedSinkJavaTest {
     assertEquals(1, sink.size)
   }
 
-  @Test
-  fun bytesEmittedToSinkWithFlush() {
+  test("bytesEmittedToSinkWithFlush") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("abc")
@@ -79,16 +74,14 @@ class BufferedSinkJavaTest {
     assertEquals(3, sink.size)
   }
 
-  @Test
-  fun bytesNotEmittedToSinkWithoutFlush() {
+  test("bytesNotEmittedToSinkWithoutFlush") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("abc")
     assertEquals(0, sink.size)
   }
 
-  @Test
-  fun bytesEmittedToSinkWithEmit() {
+  test("bytesEmittedToSinkWithEmit") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("abc")
@@ -96,24 +89,21 @@ class BufferedSinkJavaTest {
     assertEquals(3, sink.size)
   }
 
-  @Test
-  fun completeSegmentsEmitted() {
+  test("completeSegmentsEmitted") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("a".repeat(SEGMENT_SIZE * 3))
     assertEquals((SEGMENT_SIZE * 3).toLong(), sink.size)
   }
 
-  @Test
-  fun incompleteSegmentsNotEmitted() {
+  test("incompleteSegmentsNotEmitted") {
     val sink = Buffer()
     val bufferedSink = (sink as Sink).buffer()
     bufferedSink.writeUtf8("a".repeat(SEGMENT_SIZE * 3 - 1))
     assertEquals((SEGMENT_SIZE * 2).toLong(), sink.size)
   }
 
-  @Test
-  fun closeWithExceptionWhenWriting() {
+  test("closeWithExceptionWhenWriting") {
     val mockSink = MockSink()
     mockSink.scheduleThrow(0, IOException())
     val bufferedSink = mockSink.buffer()
@@ -126,8 +116,7 @@ class BufferedSinkJavaTest {
     mockSink.assertLog("write([text=a], 1)", "close()")
   }
 
-  @Test
-  fun closeWithExceptionWhenClosing() {
+  test("closeWithExceptionWhenClosing") {
     val mockSink = MockSink()
     mockSink.scheduleThrow(1, IOException())
     val bufferedSink = mockSink.buffer()
@@ -140,8 +129,7 @@ class BufferedSinkJavaTest {
     mockSink.assertLog("write([text=a], 1)", "close()")
   }
 
-  @Test
-  fun closeWithExceptionWhenWritingAndClosing() {
+  test("closeWithExceptionWhenWritingAndClosing") {
     val mockSink = MockSink()
     mockSink.scheduleThrow(0, IOException("first"))
     mockSink.scheduleThrow(1, IOException("second"))
@@ -156,8 +144,7 @@ class BufferedSinkJavaTest {
     mockSink.assertLog("write([text=a], 1)", "close()")
   }
 
-  @Test
-  fun operationsAfterClose() {
+  test("operationsAfterClose") {
     val mockSink = MockSink()
     val bufferedSink = mockSink.buffer()
     bufferedSink.writeByte('a'.code)
@@ -207,8 +194,7 @@ class BufferedSinkJavaTest {
     os.flush()
   }
 
-  @Test
-  fun writeAll() {
+  test("writeAll") {
     val mockSink = MockSink()
     val bufferedSink = mockSink.buffer()
     bufferedSink.buffer.writeUtf8("abc")
@@ -218,8 +204,7 @@ class BufferedSinkJavaTest {
     mockSink.assertLog() // No writes.
   }
 
-  @Test
-  fun writeAllExhausted() {
+  test("writeAllExhausted") {
     val mockSink = MockSink()
     val bufferedSink = mockSink.buffer()
     assertEquals(0, bufferedSink.writeAll(Buffer()))
@@ -227,8 +212,7 @@ class BufferedSinkJavaTest {
     mockSink.assertLog() // No writes.
   }
 
-  @Test
-  fun writeAllWritesOneSegmentAtATime() {
+  test("writeAllWritesOneSegmentAtATime") {
     val write1 = Buffer().writeUtf8("a".repeat(SEGMENT_SIZE))
     val write2 = Buffer().writeUtf8("b".repeat(SEGMENT_SIZE))
     val write3 = Buffer().writeUtf8("c".repeat(SEGMENT_SIZE))

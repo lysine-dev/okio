@@ -17,11 +17,11 @@ package okio
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertFailsWith
-import org.junit.jupiter.api.Test
 
-class BufferKotlinTest {
-  @Test fun get() {
+val BufferKotlinTest by testSuite {
+  test("get") {
     val actual = Buffer().writeUtf8("abc")
     assertThat(actual[0]).isEqualTo('a'.code.toByte())
     assertThat(actual[1]).isEqualTo('b'.code.toByte())
@@ -34,7 +34,7 @@ class BufferKotlinTest {
     }
   }
 
-  @Test fun copyToOutputStream() {
+  test("copyToOutputStream") {
     val source = Buffer()
     source.writeUtf8("party")
 
@@ -44,7 +44,7 @@ class BufferKotlinTest {
     assertThat(source.readUtf8()).isEqualTo("party")
   }
 
-  @Test fun copyToOutputStreamWithOffset() {
+  test("copyToOutputStreamWithOffset") {
     val source = Buffer()
     source.writeUtf8("party")
 
@@ -54,7 +54,7 @@ class BufferKotlinTest {
     assertThat(source.readUtf8()).isEqualTo("party")
   }
 
-  @Test fun copyToOutputStreamWithByteCount() {
+  test("copyToOutputStreamWithByteCount") {
     val source = Buffer()
     source.writeUtf8("party")
 
@@ -64,7 +64,7 @@ class BufferKotlinTest {
     assertThat(source.readUtf8()).isEqualTo("party")
   }
 
-  @Test fun copyToOutputStreamWithOffsetAndByteCount() {
+  test("copyToOutputStreamWithOffsetAndByteCount") {
     val source = Buffer()
     source.writeUtf8("party")
 
@@ -74,7 +74,7 @@ class BufferKotlinTest {
     assertThat(source.readUtf8()).isEqualTo("party")
   }
 
-  @Test fun writeToOutputStream() {
+  test("writeToOutputStream") {
     val source = Buffer()
     source.writeUtf8("party")
 
@@ -84,7 +84,7 @@ class BufferKotlinTest {
     assertThat(source.readUtf8()).isEqualTo("")
   }
 
-  @Test fun writeToOutputStreamWithByteCount() {
+  test("writeToOutputStreamWithByteCount") {
     val source = Buffer()
     source.writeUtf8("party")
 

@@ -251,16 +251,10 @@ val SocketTest by testSuite {
 }
 
 private class SocketFixture(factory: SocketTestFactory) : AutoCloseable {
-  val socket: Socket
-  val peerSocket: Socket
-  val peer: AsyncSocket
-
-  init {
-    val pair = factory.createSocketPair()
-    socket = pair[0]
-    peerSocket = pair[1]
-    peer = AsyncSocket(peerSocket)
-  }
+  private val pair = factory.createSocketPair()
+  val socket: Socket = pair[0]
+  val peerSocket: Socket = pair[1]
+  val peer: AsyncSocket = AsyncSocket(peerSocket)
 
   fun createSocketPairThatThrowsOnClose(e: Throwable): Array<Socket> {
     val localhost = InetAddress.getByName("localhost")

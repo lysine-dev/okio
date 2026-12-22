@@ -31,115 +31,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.fail
 
 val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.seconds)) {
-  val smallerTimeoutNanos = TimeUnit.MILLISECONDS.toNanos(500L)
-  val biggerTimeoutNanos = TimeUnit.MILLISECONDS.toNanos(1500L)
-
-  val smallerDeadlineNanos = TimeUnit.MILLISECONDS.toNanos(500L)
-  val biggerDeadlineNanos = TimeUnit.MILLISECONDS.toNanos(1500L)
-
-  fun assertDuration(expected: Long, block: () -> Unit) {
-    val start = System.currentTimeMillis()
-    block()
-    val elapsed = TimeUnit.MILLISECONDS.toNanos(System.currentTimeMillis() - start)
-
-    assertEquals(
-      expected.toDouble(),
-      elapsed.toDouble(),
-      TimeUnit.MILLISECONDS.toNanos(200).toDouble(),
-    )
-  }
-
-  /** Writes on this sink never complete. They can only time out. */
-  class TimeoutWritingSink : Sink {
-    val timeout = object : AsyncTimeout() {
-      override fun timedOut() {
-        synchronized(this@TimeoutWritingSink) {
-          (this@TimeoutWritingSink as Object).notifyAll()
-        }
-      }
-    }
-
-    override fun write(source: Buffer, byteCount: Long) {
-      timeout.enter()
-      try {
-        synchronized(this) {
-          (this as Object).wait()
-        }
-      } finally {
-        timeout.exit()
-      }
-      source.skip(byteCount)
-    }
-
-    override fun flush() = Unit
-
-    override fun close() = Unit
-
-    override fun timeout() = timeout
-  }
-
-  /** Flushes on this sink never complete. They can only time out. */
-  class TimeoutFlushingSink : Sink {
-    val timeout = object : AsyncTimeout() {
-      override fun timedOut() {
-        synchronized(this@TimeoutFlushingSink) {
-          (this@TimeoutFlushingSink as Object).notifyAll()
-        }
-      }
-    }
-
-    override fun write(source: Buffer, byteCount: Long) = source.skip(byteCount)
-
-    override fun flush() {
-      timeout.enter()
-      try {
-        synchronized(this) {
-          (this as Object).wait()
-        }
-      } finally {
-        timeout.exit()
-      }
-    }
-
-    override fun close() = Unit
-
-    override fun timeout() = timeout
-  }
-
-  /** Closes on this sink never complete. They can only time out. */
-  class TimeoutClosingSink : Sink {
-    val timeout = object : AsyncTimeout() {
-      override fun timedOut() {
-        synchronized(this@TimeoutClosingSink) {
-          (this@TimeoutClosingSink as Object).notifyAll()
-        }
-      }
-    }
-
-    override fun write(source: Buffer, byteCount: Long) = source.skip(byteCount)
-
-    override fun flush() = Unit
-
-    override fun close() {
-      timeout.enter()
-      try {
-        synchronized(this) {
-          (this as Object).wait()
-        }
-      } finally {
-        timeout.exit()
-      }
-    }
-
-    override fun timeout() = timeout
-  }
-
   testFixture {
     object {
       val executorService = TestExecutor(1)
     }
   } asContextForEach {
-
     test("pipe") {
       val pipe = Pipe(6)
       pipe.sink.write(Buffer().writeUtf8("abc"), 3L)
@@ -911,3 +807,110 @@ val PipeKotlinTest by testSuite(testConfig = TestConfig.withTestTimeout(5.second
     }
   }
 }
+
+fun assertDuration(expected: Long, block: () -> Unit) {
+  val start = System.currentTimeMillis()
+  block()
+  val elapsed = TimeUnit.MILLISECONDS.toNanos(System.currentTimeMillis() - start)
+
+  assertEquals(
+    expected.toDouble(),
+    elapsed.toDouble(),
+    TimeUnit.MILLISECONDS.toNanos(200).toDouble(),
+  )
+}
+
+/** Writes on this sink never complete. They can only time out. */
+class TimeoutWritingSink : Sink {
+  val timeout = object : AsyncTimeout() {
+    override fun timedOut() {
+      synchronized(this@TimeoutWritingSink) {
+        (this@TimeoutWritingSink as Object).notifyAll()
+      }
+    }
+  }
+
+  override fun write(source: Buffer, byteCount: Long) {
+    timeout.enter()
+    try {
+      synchronized(this) {
+        (this as Object).wait()
+      }
+    } finally {
+      timeout.exit()
+    }
+    source.skip(byteCount)
+  }
+
+  override fun flush() {
+  }
+
+  override fun close() {
+  }
+
+  override fun timeout() = timeout
+}
+
+/** Flushes on this sink never complete. They can only time out. */
+class TimeoutFlushingSink : Sink {
+  val timeout = object : AsyncTimeout() {
+    override fun timedOut() {
+      synchronized(this@TimeoutFlushingSink) {
+        (this@TimeoutFlushingSink as Object).notifyAll()
+      }
+    }
+  }
+
+  override fun write(source: Buffer, byteCount: Long) = source.skip(byteCount)
+
+  override fun flush() {
+    timeout.enter()
+    try {
+      synchronized(this) {
+        (this as Object).wait()
+      }
+    } finally {
+      timeout.exit()
+    }
+  }
+
+  override fun close() {
+  }
+
+  override fun timeout() = timeout
+}
+
+/** Closes on this sink never complete. They can only time out. */
+class TimeoutClosingSink : Sink {
+  val timeout = object : AsyncTimeout() {
+    override fun timedOut() {
+      synchronized(this@TimeoutClosingSink) {
+        (this@TimeoutClosingSink as Object).notifyAll()
+      }
+    }
+  }
+
+  override fun write(source: Buffer, byteCount: Long) = source.skip(byteCount)
+
+  override fun flush() {
+  }
+
+  override fun close() {
+    timeout.enter()
+    try {
+      synchronized(this) {
+        (this as Object).wait()
+      }
+    } finally {
+      timeout.exit()
+    }
+  }
+
+  override fun timeout() = timeout
+}
+
+private val smallerTimeoutNanos = TimeUnit.MILLISECONDS.toNanos(500L)
+private val biggerTimeoutNanos = TimeUnit.MILLISECONDS.toNanos(1500L)
+
+private val smallerDeadlineNanos = TimeUnit.MILLISECONDS.toNanos(500L)
+private val biggerDeadlineNanos = TimeUnit.MILLISECONDS.toNanos(1500L)
