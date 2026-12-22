@@ -12,8 +12,7 @@ plugins {
 }
 
 kotlin {
-  // Add support for wasmWasi when https://github.com/Kotlin/kotlinx-datetime/issues/324 is resolved.
-  configureOrCreateOkioPlatforms(wasi = false)
+  configureOrCreateOkioPlatforms()
 
   @OptIn(ExperimentalKotlinGradlePluginApi::class)
   applyHierarchyTemplate {
@@ -22,7 +21,8 @@ kotlin {
       group("nonJvm") {
         withJs()
         withNative()
-        group("wasm") { withWasmJs() }
+        withWasmJs()
+        withWasmWasi()
       }
     }
   }

@@ -89,11 +89,6 @@ kotlin {
         group("native")
         group("wasm")
       }
-      group("nonWasm") {
-        group("js")
-        group("jvm")
-        group("native")
-      }
       // TODO Rename or refactor this group because it also excludes the JVM.
       group("nonApple") {
         group("js")
@@ -135,19 +130,14 @@ kotlin {
     commonTest {
       dependencies {
         implementation(libs.kotlin.test)
+        implementation(libs.kotlin.time)
+        implementation(projects.okioFakefilesystem)
         implementation(projects.okioTestingSupport)
       }
     }
 
     named("hashFunctionsMain") {
       kotlin.srcDir("src/hashFunctions/kotlin")
-    }
-
-    named("nonWasmTest") {
-      dependencies {
-        implementation(libs.kotlin.time)
-        implementation(projects.okioFakefilesystem)
-      }
     }
 
     named("zlibTest") {

@@ -12,11 +12,6 @@ kotlin {
   @OptIn(ExperimentalKotlinGradlePluginApi::class)
   applyDefaultHierarchyTemplate {
     common {
-      group("nonWasm") {
-        withJvm()
-        withJs()
-        group("native")
-      }
       group("zlib") {
         withJvm()
         group("native")
@@ -39,14 +34,9 @@ kotlin {
       dependencies {
         api(projects.okio)
         api(libs.kotlin.test)
+        api(libs.kotlin.time)
         api(libs.test.assertk)
         api(libs.test.balloon.core)
-      }
-    }
-
-    named("nonWasmMain") {
-      dependencies {
-        api(libs.kotlin.time)
         implementation(projects.okioFakefilesystem)
       }
     }

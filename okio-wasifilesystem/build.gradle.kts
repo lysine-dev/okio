@@ -12,10 +12,7 @@ plugins {
 }
 
 kotlin {
-  configureOrCreateWasmPlatform(
-    js = false,
-    wasi = true,
-  )
+  configureOrCreateWasmPlatform(js = false)
   sourceSets {
     all {
       languageSettings.optIn("kotlin.wasm.unsafe.UnsafeWasmMemoryApi")

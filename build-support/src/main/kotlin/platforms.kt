@@ -16,13 +16,13 @@
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind.MODULE_UMD
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
-fun KotlinMultiplatformExtension.configureOrCreateOkioPlatforms(wasi: Boolean = true) {
+fun KotlinMultiplatformExtension.configureOrCreateOkioPlatforms() {
   jvm {
   }
   configureOrCreateJsPlatforms()
   configureOrCreateNativePlatforms()
   if (kmpWasmEnabled) {
-    configureOrCreateWasmPlatform(wasi = wasi)
+    configureOrCreateWasmPlatform()
   }
 }
 
@@ -66,16 +66,13 @@ fun KotlinMultiplatformExtension.configureOrCreateJsPlatforms() {
 
 fun KotlinMultiplatformExtension.configureOrCreateWasmPlatform(
   js: Boolean = true,
-  wasi: Boolean = true,
 ) {
   if (js) {
     wasmJs {
       nodejs()
     }
   }
-  if (wasi) {
-    wasmWasi {
-      nodejs()
-    }
+  wasmWasi {
+    nodejs()
   }
 }

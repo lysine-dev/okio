@@ -26,6 +26,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 import okio.ByteString.Companion.toByteString
 import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 
 fun Char.repeat(count: Int): String {
   return toString().repeat(count)
@@ -67,13 +68,21 @@ val FileMetadata.lastAccessedAt: Instant?
 fun fromIso8601String(iso8601String: String): Instant =
   Instant.fromEpochMilliseconds(Instant.parse(iso8601String).toEpochMilliseconds())
 
-expect val FileSystem.isFakeFileSystem: Boolean
-
-expect val FileSystem.allowSymlinks: Boolean
-
-expect val FileSystem.allowReadsWhileWriting: Boolean
-
-expect var FileSystem.workingDirectory: Path
+var FileSystem.workingDirectory: Path
+  get() {
+    return when (this) {
+      is FakeFileSystem -> workingDirectory
+      is ForwardingFileSystem -> delegate.workingDirectory
+      else -> error("cannot get working directory: $this")
+    }
+  }
+  set(value) {
+    when (this) {
+      is FakeFileSystem -> workingDirectory = value
+      is ForwardingFileSystem -> delegate.workingDirectory = value
+      else -> error("cannot set working directory: $this")
+    }
+  }
 
 expect fun getEnv(name: String): String?
 
