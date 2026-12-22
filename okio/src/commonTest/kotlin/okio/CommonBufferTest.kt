@@ -274,51 +274,51 @@ val CommonBufferTest by testSuite {
     assertEquals("ab", sink.readUtf8(2))
   }
 
-  test("cloneDoesNotObserveWritesToOriginal") {
+  test("copyDoesNotObserveWritesToOriginal") {
     val original = Buffer()
-    val clone = original.copy()
+    val copy = original.copy()
     original.writeUtf8("abc")
-    assertEquals(0, clone.size)
+    assertEquals(0, copy.size)
   }
 
-  test("cloneDoesNotObserveReadsFromOriginal") {
+  test("copyDoesNotObserveReadsFromOriginal") {
     val original = Buffer()
     original.writeUtf8("abc")
-    val clone = original.copy()
+    val copy = original.copy()
     assertEquals("abc", original.readUtf8(3))
-    assertEquals(3, clone.size)
-    assertEquals("ab", clone.readUtf8(2))
+    assertEquals(3, copy.size)
+    assertEquals("ab", copy.readUtf8(2))
   }
 
-  test("originalDoesNotObserveWritesToClone") {
+  test("originalDoesNotObserveWritesToCopy") {
     val original = Buffer()
-    val clone = original.copy()
-    clone.writeUtf8("abc")
+    val copy = original.copy()
+    copy.writeUtf8("abc")
     assertEquals(0, original.size)
   }
 
-  test("originalDoesNotObserveReadsFromClone") {
+  test("originalDoesNotObserveReadsFromCopy") {
     val original = Buffer()
     original.writeUtf8("abc")
-    val clone = original.copy()
-    assertEquals("abc", clone.readUtf8(3))
+    val copy = original.copy()
+    assertEquals("abc", copy.readUtf8(3))
     assertEquals(3, original.size)
     assertEquals("ab", original.readUtf8(2))
   }
 
-  test("cloneMultipleSegments") {
+  test("copyMultipleSegments") {
     val original = Buffer()
     original.writeUtf8("a".repeat(Segment.SIZE * 3))
-    val clone = original.copy()
+    val copy = original.copy()
     original.writeUtf8("b".repeat(Segment.SIZE * 3))
-    clone.writeUtf8("c".repeat(Segment.SIZE * 3))
+    copy.writeUtf8("c".repeat(Segment.SIZE * 3))
     assertEquals(
       "a".repeat(Segment.SIZE * 3) + "b".repeat(Segment.SIZE * 3),
       original.readUtf8((Segment.SIZE * 6).toLong()),
     )
     assertEquals(
       "a".repeat(Segment.SIZE * 3) + "c".repeat(Segment.SIZE * 3),
-      clone.readUtf8((Segment.SIZE * 6).toLong()),
+      copy.readUtf8((Segment.SIZE * 6).toLong()),
     )
   }
 
