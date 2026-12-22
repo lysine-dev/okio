@@ -32,8 +32,6 @@ object TestUtil {
   const val SEGMENT_SIZE = Segment.SIZE
   const val REPLACEMENT_CODE_POINT: Int = okio.REPLACEMENT_CODE_POINT
 
-  @JvmStatic fun segmentPoolByteCount() = SegmentPool.byteCount
-
   @JvmStatic
   fun segmentSizes(buffer: Buffer): List<Int> = okio.segmentSizes(buffer)
 
