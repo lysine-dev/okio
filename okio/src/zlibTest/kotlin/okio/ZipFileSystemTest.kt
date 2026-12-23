@@ -397,21 +397,21 @@ val ZipFileSystemTest by testSuite {
     }
 
     /**
-     * Force a file to be encoded with zip64 metadata. We use a pipe to force the zip command to
-     * create a zip64 archive; otherwise we'd need to add a very large file to get this format.
-     *
-     * ```
-     * zip \
-     *   zip64.zip \
-     *   -
-     * ```
+     * Open some specially-crafted sample files that use zip64 metadata. (We don't use regular
+     * zip64 files because they're necessarily multiple gigabytes large.)
      */
-    test("zip64") {
-      val zipPath = base / "zip64.zip"
-      val zipFileSystem = fileSystem.openZip(zipPath)
-
-      assertThat(zipFileSystem.read("-".toPath()) { readUtf8() })
-        .isEqualTo("Android")
+    val zip64Tests = listOf(
+      "zip64",
+      "zip64CompressedSize",
+      "zip64Size",
+      "zip64Offset",
+    )
+    for (testName in zip64Tests) {
+      test(testName) {
+        val zipPath = base / "$testName.zip"
+        val zipFileSystem = fileSystem.openZip(zipPath)
+        assertThat(zipFileSystem.read("a.txt".toPath()) { readUtf8() }).isEqualTo("Hello World")
+      }
     }
 
     /**

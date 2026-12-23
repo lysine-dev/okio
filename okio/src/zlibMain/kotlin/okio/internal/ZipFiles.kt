@@ -243,9 +243,9 @@ internal fun BufferedSource.readCentralDirectoryZipEntry(): ZipEntry {
         }
 
         // Read each field if it has a sentinel value in the regular header.
-        size = if (size == MAX_ZIP_ENTRY_AND_ARCHIVE_SIZE) readLongLe() else size
-        compressedSize = if (compressedSize == MAX_ZIP_ENTRY_AND_ARCHIVE_SIZE) readLongLe() else 0L
-        offset = if (offset == MAX_ZIP_ENTRY_AND_ARCHIVE_SIZE) readLongLe() else 0L
+        if (size == MAX_ZIP_ENTRY_AND_ARCHIVE_SIZE) size = readLongLe()
+        if (compressedSize == MAX_ZIP_ENTRY_AND_ARCHIVE_SIZE) compressedSize = readLongLe()
+        if (offset == MAX_ZIP_ENTRY_AND_ARCHIVE_SIZE) offset = readLongLe()
       }
 
       HEADER_ID_NTFS_EXTRA -> {
