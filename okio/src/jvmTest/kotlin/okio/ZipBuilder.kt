@@ -43,9 +43,8 @@ class ZipBuilder(
     comment: String = "",
     modifiedAt: String? = null,
     accessedAt: String? = null,
-    zip64: Boolean = false,
   ) = apply {
-    entries += Entry(path, content, directory, comment, modifiedAt, accessedAt, zip64)
+    entries += Entry(path, content, directory, comment, modifiedAt, accessedAt)
   }
 
   fun addOption(option: String) = apply { options += option }
@@ -56,14 +55,6 @@ class ZipBuilder(
     assumeTrue(Path.DIRECTORY_SEPARATOR == "/", "ZipBuilder doesn't work on Windows")
 
     val archive = directory / "${randomToken(16)}.zip"
-    val anyZip64 = entries.any { it.zip64 }
-
-    require(!anyZip64 || entries.size == 1) {
-      "ZipBuilder permits at most one zip64 entry"
-    }
-    require(!anyZip64 || archiveComment.isEmpty()) {
-      "Cannot combine archiveComment with zip64"
-    }
 
     val promptForComments = entries.any { it.comment.isNotEmpty() }
     if (promptForComments) {
@@ -79,24 +70,22 @@ class ZipBuilder(
     command += archive.toString()
 
     for (entry in entries) {
-      if (!entry.zip64) {
-        val absolutePath = directory / entry.path
-        fileSystem.createDirectories(absolutePath.parent!!)
+      val absolutePath = directory / entry.path
+      fileSystem.createDirectories(absolutePath.parent!!)
 
-        if (entry.directory) {
-          fileSystem.createDirectories(absolutePath)
-        } else {
-          fileSystem.write(absolutePath) {
-            writeUtf8(entry.content!!)
-          }
+      if (entry.directory) {
+        fileSystem.createDirectories(absolutePath)
+      } else {
+        fileSystem.write(absolutePath) {
+          writeUtf8(entry.content!!)
         }
+      }
 
-        if (entry.modifiedAt != null) {
-          touch("-m", absolutePath, entry.modifiedAt)
-        }
-        if (entry.accessedAt != null) {
-          touch("-a", absolutePath, entry.accessedAt)
-        }
+      if (entry.modifiedAt != null) {
+        touch("-m", absolutePath, entry.modifiedAt)
+      }
+      if (entry.accessedAt != null) {
+        touch("-a", absolutePath, entry.accessedAt)
       }
       command += entry.path
     }
@@ -109,9 +98,6 @@ class ZipBuilder(
       .start()
 
     process.outputStream.sink().buffer().use { sink ->
-      if (anyZip64) {
-        sink.writeUtf8(entries.single().content!!)
-      }
       if (promptForComments) {
         for (entry in entries) {
           sink.writeUtf8(entry.comment)
@@ -144,15 +130,9 @@ class ZipBuilder(
     val comment: String,
     val modifiedAt: String?,
     val accessedAt: String?,
-    val zip64: Boolean,
   ) {
     init {
       require(directory != (content != null)) { "must be a directory or have content" }
-      if (zip64) {
-        require(path == "-") { "zip64 file name must be '-'" }
-        require(comment == "") { "zip64 must not have comments" }
-        require(modifiedAt == null) { "zip64 must not have modifiedAt" }
-      }
     }
   }
 }
