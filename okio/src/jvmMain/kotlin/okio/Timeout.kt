@@ -109,7 +109,7 @@ actual open class Timeout {
       throw InterruptedIOException("interrupted")
     }
 
-    if (hasDeadline && deadlineNanoTime - System.nanoTime() <= 0) {
+    if (hasDeadline && deadlineNanoTime - AsyncTimeoutWatchdog.nanoTime() <= 0) {
       throw InterruptedIOException("deadline reached")
     }
   }
@@ -184,10 +184,10 @@ actual open class Timeout {
 
       // Compute how long we'll wait.
       val waitNanos = if (hasDeadline && timeoutNanos != 0L) {
-        val deadlineNanos = deadlineNanoTime() - System.nanoTime()
+        val deadlineNanos = deadlineNanoTime() - AsyncTimeoutWatchdog.nanoTime()
         minOf(timeoutNanos, deadlineNanos)
       } else if (hasDeadline) {
-        deadlineNanoTime() - System.nanoTime()
+        deadlineNanoTime() - AsyncTimeoutWatchdog.nanoTime()
       } else {
         timeoutNanos
       }
@@ -196,11 +196,15 @@ actual open class Timeout {
 
       val cancelMarkBefore = cancelMark
 
+      AsyncTimeoutWatchdog.onAwaitSignal?.invoke(this)
+
       // Attempt to wait that long. This will return early if the monitor is notified.
-      val nanosRemaining = condition.awaitNanos(waitNanos)
+      val start = AsyncTimeoutWatchdog.nanoTime()
+      AsyncTimeoutWatchdog.awaitNanos(condition, waitNanos)
+      val elapsed = AsyncTimeoutWatchdog.nanoTime() - start
 
       // If there's time remaining, we probably got the call we were waiting for.
-      if (nanosRemaining > 0) return
+      if (waitNanos - elapsed > 0) return
 
       // Return without throwing if this timeout was canceled while we were waiting. Note that this
       // return is a 'spurious wakeup' because Condition.signal() was not called.

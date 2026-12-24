@@ -78,6 +78,22 @@ open class AsyncTimeout : Timeout() {
       setNanoTime(newNanoTime)
       condition.signalAll()
     }
+    processDueTimeoutsForTests()
+  }
+
+  /** Processes due timeouts on the calling thread. For use with a fake clock in tests. */
+  internal fun processDueTimeoutsForTests() {
+    while (true) {
+      val timedOut =
+        lock.withLock {
+          val node = queue.first() ?: return
+          if (node.remainingNanos(AsyncTimeoutWatchdog.nanoTime()) > 0) return
+          queue.remove(node)
+          node.state = STATE_TIMED_OUT
+          node
+        }
+      timedOut.timedOut()
+    }
   }
 
   /** Returns true if the timeout occurred.  */

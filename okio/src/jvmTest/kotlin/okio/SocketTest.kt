@@ -118,11 +118,11 @@ val SocketTest by testSuite {
         }
 
         sequentialTest("readTimeout") {
-          AsyncTimeoutFaker().use { faker ->
-            val bufferedSource = socket.source.buffer()
-            bufferedSource.timeout().timeout(500, TimeUnit.MILLISECONDS)
+          val bufferedSource = socket.source.buffer()
+          bufferedSource.timeout().timeout(500, TimeUnit.MILLISECONDS)
 
-            faker.assertTimesOutAfter(500.milliseconds) {
+          AsyncTimeoutFaker.assertTimesOutAfter(500.milliseconds) {
+            assertFailsWith<IOException> {
               bufferedSource.readUtf8Line()
             }
           }
@@ -130,11 +130,11 @@ val SocketTest by testSuite {
 
         /** Make a large-enough write to saturate the outgoing write buffer. */
         sequentialTest("writeTimeout") {
-          AsyncTimeoutFaker().use { faker ->
-            val bufferedSink = socket.sink.buffer()
-            bufferedSink.timeout().timeout(500, TimeUnit.MILLISECONDS)
+          val bufferedSink = socket.sink.buffer()
+          bufferedSink.timeout().timeout(500, TimeUnit.MILLISECONDS)
 
-            faker.assertTimesOutAfter(500.milliseconds) {
+          AsyncTimeoutFaker.assertTimesOutAfter(500.milliseconds) {
+            assertFailsWith<IOException> {
               bufferedSink.write(ByteArray(1024 * 1024 * 16))
             }
           }

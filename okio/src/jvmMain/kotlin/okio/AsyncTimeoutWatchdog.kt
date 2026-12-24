@@ -30,4 +30,7 @@ internal object AsyncTimeoutWatchdog {
 
   /** Called on the requesting thread after a timeout is enqueued. For tests. */
   var onEnter: ((AsyncTimeout) -> Unit)? = null
+
+  /** Called on the requesting thread when [Timeout.awaitSignal] is about to wait. For tests. */
+  var onAwaitSignal: ((Timeout) -> Unit)? = null
 }
