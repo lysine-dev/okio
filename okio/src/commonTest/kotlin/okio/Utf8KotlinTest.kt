@@ -16,28 +16,28 @@
 
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import okio.ByteString.Companion.decodeHex
 import okio.internal.commonAsUtf8ToByteArray
 
-class Utf8KotlinTest {
-  @Test fun oneByteCharacters() {
+val Utf8KotlinTest by testSuite {
+  test("oneByteCharacters") {
     assertEncoded("00", 0x00) // Smallest 1-byte character.
     assertEncoded("20", ' '.code)
     assertEncoded("7e", '~'.code)
     assertEncoded("7f", 0x7f) // Largest 1-byte character.
   }
 
-  @Test fun twoByteCharacters() {
+  test("twoByteCharacters") {
     assertEncoded("c280", 0x0080) // Smallest 2-byte character.
     assertEncoded("c3bf", 0x00ff)
     assertEncoded("c480", 0x0100)
     assertEncoded("dfbf", 0x07ff) // Largest 2-byte character.
   }
 
-  @Test fun threeByteCharacters() {
+  test("threeByteCharacters") {
     assertEncoded("e0a080", 0x0800) // Smallest 3-byte character.
     assertEncoded("e0bfbf", 0x0fff)
     assertEncoded("e18080", 0x1000)
@@ -50,12 +50,12 @@ class Utf8KotlinTest {
     assertEncoded("efbfbf", 0xffff) // Largest 3-byte character.
   }
 
-  @Test fun fourByteCharacters() {
+  test("fourByteCharacters") {
     assertEncoded("f0908080", 0x010000) // Smallest surrogate pair.
     assertEncoded("f48fbfbf", 0x10ffff) // Largest code point expressible by UTF-16.
   }
 
-  @Test fun unknownBytes() {
+  test("unknownBytes") {
     assertCodePointDecoded("f8", REPLACEMENT_CODE_POINT) // Too large
     assertCodePointDecoded("f0f8", REPLACEMENT_CODE_POINT, REPLACEMENT_CODE_POINT)
     assertCodePointDecoded("ff", REPLACEMENT_CODE_POINT) // Largest
@@ -66,7 +66,7 @@ class Utf8KotlinTest {
     assertCodePointDecoded("bf", REPLACEMENT_CODE_POINT) // Largest
   }
 
-  @Test fun overlongSequences() {
+  test("overlongSequences") {
     // Overlong representation of the NUL character
     assertCodePointDecoded("c080", REPLACEMENT_CODE_POINT)
     assertCodePointDecoded("e08080", REPLACEMENT_CODE_POINT)
@@ -78,17 +78,17 @@ class Utf8KotlinTest {
     assertCodePointDecoded("f08fbfbf", REPLACEMENT_CODE_POINT)
   }
 
-  @Test fun danglingHighSurrogate() {
+  test("danglingHighSurrogate") {
     assertStringEncoded("3f", "\ud800") // "?"
     assertCodePointDecoded("eda080", REPLACEMENT_CODE_POINT)
   }
 
-  @Test fun lowSurrogateWithoutHighSurrogate() {
+  test("lowSurrogateWithoutHighSurrogate") {
     assertStringEncoded("3f", "\udc00") // "?"
     assertCodePointDecoded("edb080", REPLACEMENT_CODE_POINT)
   }
 
-  @Test fun highSurrogateFollowedByNonSurrogate() {
+  test("highSurrogateFollowedByNonSurrogate") {
     assertStringEncoded("3fee8080", "\ud800\ue000") // "?\ue000": Following character is too high.
     assertCodePointDecoded("f090ee8080", REPLACEMENT_CODE_POINT, '\ue000'.code)
 
@@ -96,22 +96,22 @@ class Utf8KotlinTest {
     assertCodePointDecoded("f09061", REPLACEMENT_CODE_POINT, 'a'.code)
   }
 
-  @Test fun doubleLowSurrogate() {
+  test("doubleLowSurrogate") {
     assertStringEncoded("3f3f", "\udc00\udc00") // "??"
     assertCodePointDecoded("edb080edb080", REPLACEMENT_CODE_POINT, REPLACEMENT_CODE_POINT)
   }
 
-  @Test fun doubleHighSurrogate() {
+  test("doubleHighSurrogate") {
     assertStringEncoded("3f3f", "\ud800\ud800") // "??"
     assertCodePointDecoded("eda080eda080", REPLACEMENT_CODE_POINT, REPLACEMENT_CODE_POINT)
   }
 
-  @Test fun lowSurrogateHighSurrogate() {
+  test("lowSurrogateHighSurrogate") {
     assertStringEncoded("3f3f", "\udc00\ud800") // "??"
     assertCodePointDecoded("edb080eda080", REPLACEMENT_CODE_POINT, REPLACEMENT_CODE_POINT)
   }
 
-  @Test fun writeSurrogateCodePoint() {
+  test("writeSurrogateCodePoint") {
     assertStringEncoded("ed9fbf", "\ud7ff") // Below lowest surrogate is okay.
     assertCodePointDecoded("ed9fbf", '\ud7ff'.code)
 
@@ -125,13 +125,13 @@ class Utf8KotlinTest {
     assertCodePointDecoded("ee8080", '\ue000'.code)
   }
 
-  @Test fun size() {
+  test("size") {
     assertEquals(0, "".utf8Size())
     assertEquals(3, "abc".utf8Size())
     assertEquals(16, "təˈranəˌsôr".utf8Size())
   }
 
-  @Test fun sizeWithBounds() {
+  test("sizeWithBounds") {
     assertEquals(0, "".utf8Size(0, 0))
     assertEquals(0, "abc".utf8Size(0, 0))
     assertEquals(1, "abc".utf8Size(1, 2))
@@ -141,7 +141,7 @@ class Utf8KotlinTest {
     assertEquals(5, "təˈranəˌsôr".utf8Size(3, 7))
   }
 
-  @Test fun sizeBoundsCheck() {
+  test("sizeBoundsCheck") {
     assertFailsWith<IllegalArgumentException> {
       "abc".utf8Size(-1, 2)
     }
@@ -154,36 +154,36 @@ class Utf8KotlinTest {
       "abc".utf8Size(1, 4)
     }
   }
+}
 
-  private fun assertEncoded(hex: String, vararg codePoints: Int) {
-    assertCodePointDecoded(hex, *codePoints)
+private fun assertEncoded(hex: String, vararg codePoints: Int) {
+  assertCodePointDecoded(hex, *codePoints)
+}
+
+private fun assertCodePointDecoded(hex: String, vararg codePoints: Int) {
+  val bytes = hex.decodeHex().toByteArray()
+  var i = 0
+  bytes.processUtf8CodePoints(0, bytes.size) { codePoint ->
+    if (i < codePoints.size) assertEquals(codePoints[i], codePoint, "index=$i")
+    i++
   }
+  assertEquals(i, codePoints.size) // Checked them all
+}
 
-  private fun assertCodePointDecoded(hex: String, vararg codePoints: Int) {
-    val bytes = hex.decodeHex().toByteArray()
-    var i = 0
-    bytes.processUtf8CodePoints(0, bytes.size) { codePoint ->
-      if (i < codePoints.size) assertEquals(codePoints[i], codePoint, "index=$i")
-      i++
-    }
-    assertEquals(i, codePoints.size) // Checked them all
-  }
+private fun assertStringEncoded(hex: String, string: String) {
+  val expectedUtf8 = hex.decodeHex()
 
-  private fun assertStringEncoded(hex: String, string: String) {
-    val expectedUtf8 = hex.decodeHex()
+  // Confirm our expectations are consistent with the platform.
+  val platformUtf8 = ByteString.of(*string.asUtf8ToByteArray())
+  assertEquals(expectedUtf8, platformUtf8)
 
-    // Confirm our expectations are consistent with the platform.
-    val platformUtf8 = ByteString.of(*string.asUtf8ToByteArray())
-    assertEquals(expectedUtf8, platformUtf8)
+  // Confirm our implementations matches those expectations.
+  val actualUtf8 = ByteString.of(*string.commonAsUtf8ToByteArray())
+  assertEquals(expectedUtf8, actualUtf8)
 
-    // Confirm our implementations matches those expectations.
-    val actualUtf8 = ByteString.of(*string.commonAsUtf8ToByteArray())
-    assertEquals(expectedUtf8, actualUtf8)
+  // TODO Confirm we are consistent when writing one code point at a time.
 
-    // TODO Confirm we are consistent when writing one code point at a time.
-
-    // Confirm we are consistent when measuring lengths.
-    assertEquals(expectedUtf8.size.toLong(), string.utf8Size())
-    assertEquals(expectedUtf8.size.toLong(), string.utf8Size(0, string.length))
-  }
+  // Confirm we are consistent when measuring lengths.
+  assertEquals(expectedUtf8.size.toLong(), string.utf8Size())
+  assertEquals(expectedUtf8.size.toLong(), string.utf8Size(0, string.length))
 }

@@ -5,6 +5,33 @@ Change Log
 
  * None yet.
 
+## Version 3.19.0
+
+_2026-12-22_
+
+ * Fix: Unconditionally call `doFinal()` in `CipherSource`. We have received a bug report that
+   skipping `doFinal()` could prevent AES/GCM and AES/CCM tags from being verified.
+ * Fix: read the correct offset and compressed size on ZIP files opened by `FileSystem.openZip`.
+   We had a bug that impacted ZIP files that used a ZIP64 header, but didn't need 64 bits for the
+   compressed size or offset.
+ * Fix: Gracefully recover from broken symlinks and symlink cycles in
+   `FileSystem.listRecursively()` and `FileSystem.deleteRecursively()`. We had a bug where we
+   unconditionally listed a file's children, which could fail unnecessarily if that file was a bad
+   symlink.
+ * Fix: _Really_ don't change behavior of `ByteString.base64Url()`. When we attempted to retain
+   binary-compatibility, we incorrectly used base64 non-URL encoding. This impacted call sites
+   compiled against Okio 3.17.x and earlier.
+ * Fix: Don't crash on `FileHandle.resize(0)` in Kotlin/Native on Windows.
+ * Fix: Don't corrupt the inputs when the HMAC key (`hmacSha1`, `hmacSha256`, or `hmacSha512`) is a
+   segmented `ByteString`. This would occur if the HMAC key was created by calling
+   `Buffer.snapshot()`.
+ * Fix: Reset the HMAC state after each hash. We had a bug when obtaining multiple hashes from a
+   single `HashingSink` or `HashingSource`. The bug didn't impact JVM platforms.
+ * Fix: Handle rate changes in `Throttler` immediately. We had a bug where `Throttler` introduced
+   a lag between increasing a rate and seeing its effect.
+ * New: Support `okio-fakefilesystem` on `wasmWasi`.
+
+
 ## Version 3.18.2
 
 _2026-09-04_

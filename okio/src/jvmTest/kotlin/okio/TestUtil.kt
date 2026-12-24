@@ -25,15 +25,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import okio.ByteString.Companion.encodeUtf8
-import org.junit.jupiter.api.Assumptions
 
 object TestUtil {
   // Necessary to make an internal member visible to Java.
   @JvmField val SEGMENT_POOL_MAX_SIZE = SegmentPool.MAX_SIZE
   const val SEGMENT_SIZE = Segment.SIZE
   const val REPLACEMENT_CODE_POINT: Int = okio.REPLACEMENT_CODE_POINT
-
-  @JvmStatic fun segmentPoolByteCount() = SegmentPool.byteCount
 
   @JvmStatic
   fun segmentSizes(buffer: Buffer): List<Int> = okio.segmentSizes(buffer)
@@ -294,5 +291,5 @@ object TestUtil {
     return reversed.toShort()
   }
 
-  fun assumeNotWindows() = Assumptions.assumeFalse(System.getProperty("os.name").lowercase(Locale.getDefault()).contains("win"))
+  fun isWindows() = System.getProperty("os.name").lowercase(Locale.getDefault()).contains("win")
 }

@@ -15,45 +15,44 @@
  */
 package okio.internal
 
-import app.cash.burst.Burst
+import de.infix.testBalloon.framework.core.testSuite
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlin.random.Random
 import okio.ByteString
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Test
 
 /**
  * Check the [Hmac] implementation against the reference [Mac] JVM implementation.
  */
-@Burst
-class HmacTest(
-  keySize: KeySize,
-  dataSize: DataSize,
-  algorithm: Algorithm,
-) {
-  private val random = Random(682741861446)
-  private val key = random.nextBytes(keySize.size)
-  private val bytes = random.nextBytes(dataSize.size)
-  private val mac = algorithm.HmacFactory(ByteString(key))
-  private val expected = hmac(algorithm.algorithmName, key, bytes)
-
-  @Test
-  fun hmac() {
-    mac.update(bytes)
-    val hmacValue = mac.digest()
-
-    Assertions.assertArrayEquals(expected, hmacValue)
+val HmacTest by testSuite {
+  val testCases = KeySize.entries.flatMap { k ->
+    DataSize.entries.flatMap { d ->
+      Algorithm.entries.map { a -> TestCase(k, d, a) }
+    }
   }
 
-  @Test
-  fun hmacBytes() {
-    for (byte in bytes) {
-      mac.update(byteArrayOf(byte))
-    }
-    val hmacValue = mac.digest()
+  for (testCase in testCases) {
+    testSuite(testCase.toString()) {
+      testFixture {
+        TestFixture(testCase)
+      } asContextForEach {
+        test("hmac") {
+          mac.update(bytes)
+          val hmacValue = mac.digest()
+          Assertions.assertArrayEquals(expected, hmacValue)
+        }
 
-    Assertions.assertArrayEquals(expected, hmacValue)
+        test("hmacBytes") {
+          for (byte in bytes) {
+            mac.update(byteArrayOf(byte))
+          }
+          val hmacValue = mac.digest()
+
+          Assertions.assertArrayEquals(expected, hmacValue)
+        }
+      }
+    }
   }
 }
 
@@ -74,5 +73,24 @@ enum class Algorithm(
   Sha512("HmacSha512", Hmac.Companion::sha512),
 }
 
-private fun hmac(algorithm: String, key: ByteArray, bytes: ByteArray) =
-  Mac.getInstance(algorithm).apply { init(SecretKeySpec(key, algorithm)) }.doFinal(bytes)
+class TestCase(
+  val keySize: KeySize,
+  val dataSize: DataSize,
+  val algorithm: Algorithm,
+) {
+  override fun toString() = "${keySize}_${dataSize}_$algorithm"
+}
+
+internal class TestFixture(testCase: TestCase) {
+  val random = Random(682741861446)
+  val key = random.nextBytes(testCase.keySize.size)
+  val bytes = random.nextBytes(testCase.dataSize.size)
+  val mac = testCase.algorithm.HmacFactory(ByteString(key))
+  val expected = hmac(testCase.algorithm.algorithmName, key, bytes)
+}
+
+private fun hmac(algorithm: String, key: ByteArray, bytes: ByteArray): ByteArray? {
+  val mac = Mac.getInstance(algorithm)
+  mac.init(SecretKeySpec(key, algorithm))
+  return mac.doFinal(bytes)
+}

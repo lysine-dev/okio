@@ -16,12 +16,11 @@
 
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 
-class UnsignedTest {
-  @Test
-  fun writeUnsignedByte() {
+val UnsignedTest by testSuite {
+  test("writeUnsignedByte") {
     val buffer = Buffer()
     buffer.writeUByte(254u.toUByte())
     buffer.writeUByte(15u.toUByte())
@@ -32,7 +31,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedByte() {
+  test("readUnsignedByte") {
     val buffer = Buffer()
       .writeByte(0xfe)
       .writeByte(0x0f)
@@ -45,7 +44,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun writeUnsignedShort() {
+  test("writeUnsignedShort") {
     val buffer = Buffer()
     buffer.writeUShort(65534u.toUShort())
     buffer.writeUShort(15u.toUShort())
@@ -58,7 +57,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedShort() {
+  test("readUnsignedShort") {
     val buffer = Buffer()
       .writeByte(0xff)
       .writeByte(0xfe)
@@ -73,7 +72,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun writeUnsignedShortLittleEndian() {
+  test("writeUnsignedShortLittleEndian") {
     val buffer = Buffer()
     buffer.writeUShortLe(65534u.toUShort())
     buffer.writeUShortLe(15u.toUShort())
@@ -86,7 +85,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedShortLittleEndian() {
+  test("readUnsignedShortLittleEndian") {
     val buffer = Buffer()
       .writeByte(0xfe)
       .writeByte(0xff)
@@ -101,7 +100,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun writeUnsignedInt() {
+  test("writeUnsignedInt") {
     val buffer = Buffer()
     buffer.writeUInt(4294967294u)
     buffer.writeUInt(15u)
@@ -118,7 +117,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedInt() {
+  test("readUnsignedInt") {
     val buffer = Buffer()
       .writeByte(0xff)
       .writeByte(0xff)
@@ -137,7 +136,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun writeUnsignedIntLittleEndian() {
+  test("writeUnsignedIntLittleEndian") {
     val buffer = Buffer()
     buffer.writeUIntLe(4294967294u)
     buffer.writeUIntLe(15u)
@@ -154,7 +153,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedIntLittleEndian() {
+  test("readUnsignedIntLittleEndian") {
     val buffer = Buffer()
       .writeByte(0xfe)
       .writeByte(0xff)
@@ -173,7 +172,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun writeUnsignedLong() {
+  test("writeUnsignedLong") {
     val buffer = Buffer()
     buffer.writeULong(18446744073709551614uL)
     buffer.writeULong(15u)
@@ -198,7 +197,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedLong() {
+  test("readUnsignedLong") {
     val buffer = Buffer()
       .writeByte(0xff)
       .writeByte(0xff)
@@ -225,7 +224,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun writeUnsignedLongLittleEndian() {
+  test("writeUnsignedLongLittleEndian") {
     val buffer = Buffer()
     buffer.writeULongLe(18446744073709551614uL)
     buffer.writeULongLe(15uL)
@@ -250,7 +249,7 @@ class UnsignedTest {
     assertEquals(0, buffer.size)
   }
 
-  @Test fun readUnsignedLongLittleEndian() {
+  test("readUnsignedLongLittleEndian") {
     val buffer = Buffer()
       .writeByte(0xfe)
       .writeByte(0xff)

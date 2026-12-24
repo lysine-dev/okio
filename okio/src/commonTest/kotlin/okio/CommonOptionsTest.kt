@@ -15,20 +15,20 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.fail
 import okio.ByteString.Companion.encodeUtf8
 
-class CommonOptionsTest {
+val CommonOptionsTest by testSuite {
   /** Confirm that options prefers the first-listed option, not the longest or shortest one. */
-  @Test fun optionOrderTakesPrecedence() {
+  test("optionOrderTakesPrecedence") {
     assertSelect("abcdefg", 0, "abc", "abcdef")
     assertSelect("abcdefg", 0, "abcdef", "abc")
   }
 
-  @Test fun simpleOptionsTrie() {
+  test("simpleOptionsTrie") {
     assertEquals(
       utf8Options("hotdog", "hoth", "hot").trieString(),
       """
@@ -42,7 +42,7 @@ class CommonOptionsTest {
     )
   }
 
-  @Test fun realisticOptionsTrie() {
+  test("realisticOptionsTrie") {
     // These are the fields of OkHttpClient in 3.10.
     val options = utf8Options(
       "dispatcher",
@@ -184,14 +184,14 @@ class CommonOptionsTest {
     assertSelect("pingInterval", 26, options)
   }
 
-  @Test fun emptyOptions() {
+  test("emptyOptions") {
     val options = utf8Options()
     assertSelect("", -1, options)
     assertSelect("a", -1, options)
     assertSelect("abc", -1, options)
   }
 
-  @Test fun emptyStringInOptionsTrie() {
+  test("emptyStringInOptionsTrie") {
     assertFailsWith<IllegalArgumentException> {
       utf8Options("")
     }
@@ -200,16 +200,16 @@ class CommonOptionsTest {
     }
   }
 
-  @Test fun multipleIdenticalValues() {
+  test("multipleIdenticalValues") {
     try {
       utf8Options("abc", "abc")
       fail()
     } catch (expected: IllegalArgumentException) {
-      assertEquals(expected.message, "duplicate option: [text=abc]")
+      assertEquals("duplicate option: [text=abc]", expected.message)
     }
   }
 
-  @Test fun prefixesAreStripped() {
+  test("prefixesAreStripped") {
     val options = utf8Options("abcA", "abc", "abcB")
     assertEquals(
       options.trieString(),
@@ -227,7 +227,7 @@ class CommonOptionsTest {
     assertSelect("ab", -1, options)
   }
 
-  @Test fun multiplePrefixesAreStripped() {
+  test("multiplePrefixesAreStripped") {
     assertEquals(
       utf8Options("a", "ab", "abc", "abcd", "abcde").trieString(),
       """
@@ -267,12 +267,12 @@ class CommonOptionsTest {
     )
   }
 
-  @Test fun scan() {
+  test("scan") {
     val options = utf8Options("abc")
     assertSelect("abcde", 0, options)
   }
 
-  @Test fun scanReturnsPrefix() {
+  test("scanReturnsPrefix") {
     val options = utf8Options("abcdefg", "ab")
     assertSelect("ab", 1, options)
     assertSelect("abcd", 1, options)
@@ -281,7 +281,7 @@ class CommonOptionsTest {
     assertSelect("abcdhi", 1, options)
   }
 
-  @Test fun select() {
+  test("select") {
     val options = utf8Options("a", "b", "c")
     assertSelect("a", 0, options)
     assertSelect("b", 1, options)
@@ -293,7 +293,7 @@ class CommonOptionsTest {
     assertSelect("dd", -1, options)
   }
 
-  @Test fun selectSelect() {
+  test("selectSelect") {
     val options = utf8Options("aa", "ab", "ba", "bb")
     assertSelect("a", -1, options)
     assertSelect("b", -1, options)
@@ -309,7 +309,7 @@ class CommonOptionsTest {
     assertSelect("cc", -1, options)
   }
 
-  @Test fun selectScan() {
+  test("selectScan") {
     val options = utf8Options("abcd", "defg")
     assertSelect("a", -1, options)
     assertSelect("d", -1, options)
@@ -329,7 +329,7 @@ class CommonOptionsTest {
     assertSelect("hijkl", -1, options)
   }
 
-  @Test fun scanSelect() {
+  test("scanSelect") {
     val options = utf8Options("abcd", "abce")
     assertSelect("a", -1, options)
     assertSelect("f", -1, options)
@@ -342,7 +342,7 @@ class CommonOptionsTest {
     assertSelect("abcef", 1, options)
   }
 
-  @Test fun scanSpansSegments() {
+  test("scanSpansSegments") {
     val options = utf8Options("abcd")
     assertSelect(bufferWithSegments("a", "bcd"), 0, options)
     assertSelect(bufferWithSegments("a", "bcde"), 0, options)
@@ -360,7 +360,7 @@ class CommonOptionsTest {
     assertSelect(bufferWithSegments("abce", "f"), -1, options)
   }
 
-  @Test fun selectSpansSegments() {
+  test("selectSpansSegments") {
     val options = utf8Options("aa", "ab", "ba", "bb")
     assertSelect(bufferWithSegments("a", "a"), 0, options)
     assertSelect(bufferWithSegments("a", "b"), 1, options)
@@ -381,67 +381,67 @@ class CommonOptionsTest {
     assertSelect(bufferWithSegments("c", "bd"), -1, options)
     assertSelect(bufferWithSegments("c", "cd"), -1, options)
   }
+}
 
-  private fun utf8Options(vararg options: String): Options {
-    return Options.of(*options.map { it.encodeUtf8() }.toTypedArray())
+private fun utf8Options(vararg options: String): Options {
+  return Options.of(*options.map { it.encodeUtf8() }.toTypedArray())
+}
+
+private fun assertSelect(data: String, expected: Int, options: Options) {
+  assertSelect(Buffer().writeUtf8(data), expected, options)
+}
+
+private fun assertSelect(data: String, expected: Int, vararg options: String) {
+  assertSelect(data, expected, utf8Options(*options))
+}
+
+private fun assertSelect(data: Buffer, expected: Int, options: Options) {
+  val initialSize = data.size
+  val actual = data.select(options)
+
+  assertEquals(expected, actual)
+  if (expected == -1) {
+    assertEquals(data.size, initialSize)
+  } else {
+    assertEquals(data.size + options[expected].size, initialSize)
+  }
+}
+
+private fun Options.trieString(): String {
+  val result = StringBuilder()
+  printTrieNode(result, 0)
+  return result.toString()
+}
+
+private fun Options.printTrieNode(out: StringBuilder, offset: Int = 0, indent: String = "") {
+  if (trie[offset + 1] != -1) {
+    // Print the prefix.
+    out.append("$indent-> ${trie[offset + 1]}\n")
   }
 
-  private fun assertSelect(data: String, expected: Int, options: Options) {
-    assertSelect(Buffer().writeUtf8(data), expected, options)
-  }
-
-  private fun assertSelect(data: String, expected: Int, vararg options: String) {
-    assertSelect(data, expected, utf8Options(*options))
-  }
-
-  private fun assertSelect(data: Buffer, expected: Int, options: Options) {
-    val initialSize = data.size
-    val actual = data.select(options)
-
-    assertEquals(actual, expected)
-    if (expected == -1) {
-      assertEquals(data.size, initialSize)
-    } else {
-      assertEquals(data.size + options[expected].size, initialSize)
+  if (trie[offset] > 0) {
+    // Print the select.
+    val selectChoiceCount = trie[offset]
+    for (i in 0 until selectChoiceCount) {
+      out.append("$indent${trie[offset + 2 + i].toChar()}")
+      printTrieResult(out, trie[offset + 2 + selectChoiceCount + i], "$indent ")
     }
-  }
-
-  private fun Options.trieString(): String {
-    val result = StringBuilder()
-    printTrieNode(result, 0)
-    return result.toString()
-  }
-
-  private fun Options.printTrieNode(out: StringBuilder, offset: Int = 0, indent: String = "") {
-    if (trie[offset + 1] != -1) {
-      // Print the prefix.
-      out.append("$indent-> ${trie[offset + 1]}\n")
+  } else {
+    // Print the scan.
+    val scanByteCount = -1 * trie[offset]
+    out.append(indent)
+    for (i in 0 until scanByteCount) {
+      out.append(trie[offset + 2 + i].toChar())
     }
-
-    if (trie[offset] > 0) {
-      // Print the select.
-      val selectChoiceCount = trie[offset]
-      for (i in 0 until selectChoiceCount) {
-        out.append("$indent${trie[offset + 2 + i].toChar()}")
-        printTrieResult(out, trie[offset + 2 + selectChoiceCount + i], "$indent ")
-      }
-    } else {
-      // Print the scan.
-      val scanByteCount = -1 * trie[offset]
-      out.append(indent)
-      for (i in 0 until scanByteCount) {
-        out.append(trie[offset + 2 + i].toChar())
-      }
-      printTrieResult(out, trie[offset + 2 + scanByteCount], "$indent${" ".repeat(scanByteCount)}")
-    }
+    printTrieResult(out, trie[offset + 2 + scanByteCount], "$indent${" ".repeat(scanByteCount)}")
   }
+}
 
-  private fun Options.printTrieResult(out: StringBuilder, result: Int, indent: String) {
-    if (result >= 0) {
-      out.append(" -> $result\n")
-    } else {
-      out.append("\n")
-      printTrieNode(out, -1 * result, indent)
-    }
+private fun Options.printTrieResult(out: StringBuilder, result: Int, indent: String) {
+  if (result >= 0) {
+    out.append(" -> $result\n")
+  } else {
+    out.append("\n")
+    printTrieNode(out, -1 * result, indent)
   }
 }

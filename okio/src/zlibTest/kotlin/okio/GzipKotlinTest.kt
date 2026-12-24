@@ -16,12 +16,12 @@
 
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import okio.ByteString.Companion.decodeHex
 
-class GzipKotlinTest {
-  @Test fun sink() {
+val GzipKotlinTest by testSuite {
+  test("sink") {
     val data = Buffer()
     (data as Sink).gzip().buffer().use { gzip ->
       gzip.writeUtf8("Hi!")
@@ -29,14 +29,14 @@ class GzipKotlinTest {
     assertEquals("1f8b0800000000000000f3c8540400dac59e7903000000", data.readByteString().hex())
   }
 
-  @Test fun source() {
+  test("source") {
     val buffer = Buffer().write("1f8b0800000000000000f3c8540400dac59e7903000000".decodeHex())
     (buffer as Source).gzip().buffer().use { gzip ->
       assertEquals("Hi!", gzip.readUtf8())
     }
   }
 
-  @Test fun extraLongXlen() {
+  test("extraLongXlen") {
     val xlen = 0xffff
     val buffer = Buffer()
       .write("1f8b0804000000000000".decodeHex())

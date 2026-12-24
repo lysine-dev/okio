@@ -3,6 +3,7 @@ import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import kotlinx.validation.ApiValidationExtension
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTargetWithTests
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
@@ -11,7 +12,7 @@ import org.jetbrains.kotlin.konan.target.Family
 
 plugins {
   kotlin("multiplatform")
-  id("app.cash.burst")
+  id("de.infix.testBalloon")
   id("org.jetbrains.dokka")
   id("com.vanniktech.maven.publish.base")
   id("build-support")
@@ -37,7 +38,7 @@ plugins {
  *   |       |   |-- tvosArm64
  *   |       |   |-- tvosX64
  *   |       |   |-- watchosArm32
- *   |       |   |-- watchosArm64
+ *   |       |   '-- watchosArm64
  *   |       '-- linux
  *   |           |-- linuxX64
  *   |           '-- linuxArm64
@@ -56,6 +57,61 @@ plugins {
 kotlin {
   configureOrCreateOkioPlatforms()
 
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  applyHierarchyTemplate {
+    common {
+      group("js") { withJs() }
+      group("jvm") { withJvm() }
+      group("native") {
+        group("mingw") { withMingw() }
+        group("unix") {
+          group("linux") { withLinux() }
+          group("apple") {
+            withApple()
+            group("appleNonMacosX64") {
+              withApple()
+              excludeCompilations { it.target.name == "macosX64" }
+            }
+          }
+        }
+      }
+      group("wasm") {
+        withWasmJs()
+        withWasmWasi()
+      }
+      group("nonJs") {
+        group("jvm")
+        group("native")
+        group("wasm")
+      }
+      group("nonJvm") {
+        group("js")
+        group("native")
+        group("wasm")
+      }
+      // TODO Rename or refactor this group because it also excludes the JVM.
+      group("nonApple") {
+        group("js")
+        group("linux")
+        group("mingw")
+        group("wasm")
+      }
+      group("systemFileSystem") {
+        group("jvm")
+        group("native")
+      }
+      group("zlib") {
+        group("jvm")
+        group("native")
+      }
+      group("hashFunctions") {
+        group("nonJvm")
+        //TODO Required because nonApple is not nested under nonJvm.
+        group("nonApple")
+      }
+    }
+  }
+
   sourceSets {
     all {
       languageSettings.apply {
@@ -71,141 +127,31 @@ kotlin {
       }
     }
 
-    val commonMain by getting
-    val commonTest by getting {
+    commonTest {
       dependencies {
         implementation(libs.kotlin.test)
+        implementation(libs.kotlin.time)
+        implementation(projects.okioFakefilesystem)
         implementation(projects.okioTestingSupport)
       }
     }
 
-    val hashFunctions by creating {
-      dependsOn(commonMain)
+    named("hashFunctionsMain") {
+      kotlin.srcDir("src/hashFunctions/kotlin")
     }
 
-    val nonAppleMain by creating {
-      dependsOn(hashFunctions)
-    }
-
-    val nonWasmTest by creating {
-      dependsOn(commonTest)
-      dependencies {
-        implementation(libs.kotlin.time)
-        implementation(projects.okioFakefilesystem)
-      }
-    }
-
-    val nonJvmMain by creating {
-      dependsOn(hashFunctions)
-      dependsOn(commonMain)
-    }
-
-    val nonJsMain by creating {
-      dependsOn(commonMain)
-    }
-
-    val systemFileSystemMain by creating {
-      dependsOn(commonMain)
-    }
-
-    val nonJvmTest by creating {
-      dependsOn(commonTest)
-    }
-
-    val zlibMain by creating {
-      dependsOn(commonMain)
-    }
-
-    val zlibTest by creating {
-      dependsOn(commonTest)
+    named("zlibTest") {
       dependencies {
         implementation(libs.test.assertk)
       }
     }
 
-    val jvmMain by getting {
-      dependsOn(zlibMain)
-      dependsOn(systemFileSystemMain)
-      dependsOn(nonJsMain)
-    }
-    val jvmTest by getting {
-      kotlin.srcDir("src/hashFunctions")
-      dependsOn(nonWasmTest)
-      dependsOn(zlibTest)
+    jvmTest {
+      kotlin.srcDir("src/hashFunctions/kotlin")
       dependencies {
         implementation(libs.test.junit5)
         implementation(libs.test.jimfs)
       }
-    }
-
-    if (kmpJsEnabled) {
-      val jsMain by getting {
-        dependsOn(nonJvmMain)
-        dependsOn(nonAppleMain)
-      }
-      val jsTest by getting {
-        dependsOn(nonWasmTest)
-        dependsOn(nonJvmTest)
-      }
-    }
-
-    if (kmpNativeEnabled) {
-      createSourceSet("nativeMain", parent = nonJvmMain)
-        .also { nativeMain ->
-          nativeMain.dependsOn(zlibMain)
-          nativeMain.dependsOn(systemFileSystemMain)
-          createSourceSet(
-            "mingwMain",
-            parent = nativeMain,
-            children = mingwTargets,
-          ).also { mingwMain ->
-            mingwMain.dependsOn(nonAppleMain)
-            mingwMain.dependsOn(nonJsMain)
-          }
-          createSourceSet("unixMain", parent = nativeMain)
-            .also { unixMain ->
-              unixMain.dependsOn(nonJsMain)
-              createSourceSet(
-                "linuxMain",
-                parent = unixMain,
-                children = linuxTargets,
-              ).also { linuxMain ->
-                linuxMain.dependsOn(nonAppleMain)
-              }
-              createSourceSet(
-                name = "appleMain",
-                parent = unixMain,
-                children = appleTargets,
-              ).also { appleMain ->
-                createSourceSet(
-                  name = "appleNonMacosX64Main",
-                  parent = appleMain,
-                  children = appleTargets - "macosX64",
-                )
-              }
-            }
-        }
-
-      createSourceSet("nativeTest", parent = commonTest, children = mingwTargets + linuxTargets)
-        .also { nativeTest ->
-          nativeTest.dependsOn(nonJvmTest)
-          nativeTest.dependsOn(nonWasmTest)
-          nativeTest.dependsOn(zlibTest)
-          createSourceSet("appleTest", parent = nativeTest, children = appleTargets)
-        }
-    }
-
-    if (kmpWasmEnabled) {
-      createSourceSet("wasmMain", parent = commonMain, children = wasmTargets)
-        .also { wasmMain ->
-          wasmMain.dependsOn(nonJsMain)
-          wasmMain.dependsOn(nonJvmMain)
-          wasmMain.dependsOn(nonAppleMain)
-        }
-      createSourceSet("wasmTest", parent = commonTest, children = wasmTargets)
-        .also { wasmTest ->
-          wasmTest.dependsOn(nonJvmTest)
-        }
     }
   }
 
@@ -252,6 +198,10 @@ tasks {
       bndExtension.buildAction()
         .execute(this)
     }
+  }
+
+  withType<Test>().configureEach {
+    maxHeapSize = "1g"
   }
 }
 

@@ -15,14 +15,13 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class InflaterSourceTest {
-  @Test
-  fun inflateFromSourceThatThrowsOnRead() {
+val InflaterSourceTest by testSuite {
+  test("inflateFromSourceThatThrowsOnRead") {
     val content = randomBytes(1024 * 32)
 
     val throwingSource = ThrowingSource()
@@ -45,8 +44,7 @@ class InflaterSourceTest {
     assertNoEmptySegments(sink)
   }
 
-  @Test
-  fun inflateSourceThrowsOnClose() {
+  test("inflateSourceThrowsOnClose") {
     val content = randomBytes(1024 * 32)
 
     val throwingSource = ThrowingSource()
@@ -67,8 +65,7 @@ class InflaterSourceTest {
     assertNoEmptySegments(bufferedInflaterSource.buffer)
   }
 
-  @Test
-  fun inflateInvalidThrows() {
+  test("inflateInvalidThrows") {
     // Half valid deflated data + and half 0xff.
     val invalidData = Buffer()
       .apply {
@@ -95,8 +92,7 @@ class InflaterSourceTest {
    * Confirm that [InflaterSource.read] doesn't read from its source stream until it's necessary
    * to do so. (When it does read from the source, it reads a full segment.)
    */
-  @Test
-  fun readsFromSourceDoNotOccurUntilNecessary() {
+  test("readsFromSourceDoNotOccurUntilNecessary") {
     val deflatedData = Buffer()
     deflate(deflatedData, randomBytes(1024 * 32, seed = 0))
 
@@ -117,8 +113,7 @@ class InflaterSourceTest {
     assertEquals(16 * 1024 + 16, deflatedData.size)
   }
 
-  @Test
-  fun readsFromSourceDoNotOccurAfterExhausted() {
+  test("readsFromSourceDoNotOccurAfterExhausted") {
     val content = randomBytes(1024 * 32, seed = 0)
 
     val throwingSource = ThrowingSource()
@@ -136,8 +131,7 @@ class InflaterSourceTest {
     inflaterSource.close()
   }
 
-  @Test
-  fun trailingDataIgnored() {
+  test("trailingDataIgnored") {
     val content = randomBytes(1024 * 32)
 
     val deflatedData = Buffer()
@@ -153,28 +147,28 @@ class InflaterSourceTest {
 
     inflaterSource.close()
   }
+}
 
-  class ThrowingSource : Source {
-    val data = Buffer()
-    var nextException: Throwable? = null
-    var closed = false
+private class ThrowingSource : Source {
+  val data = Buffer()
+  var nextException: Throwable? = null
+  var closed = false
 
-    override fun read(sink: Buffer, byteCount: Long): Long {
-      nextException?.let { nextException = null; throw it }
-      return data.read(sink, byteCount)
-    }
-
-    override fun timeout() = Timeout.NONE
-
-    override fun close() {
-      closed = true
-      nextException?.let { nextException = null; throw it }
-    }
+  override fun read(sink: Buffer, byteCount: Long): Long {
+    nextException?.let { nextException = null; throw it }
+    return data.read(sink, byteCount)
   }
 
-  private fun deflate(sink: BufferedSink, content: ByteString) {
-    sink.deflate().buffer().use { deflaterSink ->
-      deflaterSink.write(content)
-    }
+  override fun timeout() = Timeout.NONE
+
+  override fun close() {
+    closed = true
+    nextException?.let { nextException = null; throw it }
+  }
+}
+
+private fun deflate(sink: BufferedSink, content: ByteString) {
+  sink.deflate().buffer().use { deflaterSink ->
+    deflaterSink.write(content)
   }
 }

@@ -13,23 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-@file:OptIn(ExperimentalTime::class)
-
 package okio
-
-import kotlin.time.ExperimentalTime
 
 actual fun isBrowser() = false
 
-actual val FileSystem.isFakeFileSystem: Boolean
-  get() = false
-
-actual val FileSystem.allowSymlinks: Boolean
-  get() = error("unexpected call")
-
-actual val FileSystem.allowReadsWhileWriting: Boolean
-  get() = error("unexpected call")
-
-actual var FileSystem.workingDirectory: Path
-  get() = error("unexpected call")
-  set(_) = error("unexpected call")
+// Be pessimistic: Wasm/JS has no file system and Wasm/WASI is sandboxed, preventing reliable OS detection.
+actual val platformSupportsFileCreationTimeChange: Boolean get() = false

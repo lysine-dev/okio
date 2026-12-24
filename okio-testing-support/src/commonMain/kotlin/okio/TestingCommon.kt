@@ -15,11 +15,18 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.aroundEachTest
+import de.infix.testBalloon.framework.core.testScope
 import kotlin.random.Random
 import kotlin.test.assertEquals
+import kotlin.time.Duration
 import kotlin.time.Instant
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import okio.ByteString.Companion.toByteString
 import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 
 fun Char.repeat(count: Int): String {
   return toString().repeat(count)
@@ -39,14 +46,6 @@ fun randomBytes(length: Int, seed: Int = 0): ByteString {
 fun randomToken(length: Int) = Random.nextBytes(length).toByteString(0, length).hex()
 
 expect fun isBrowser(): Boolean
-
-/**
- * Returns true if the host file system probably exposes metadata like file creation time.
- *
- * The file system that GitHub actions gives us doesn't do anything when we `touch` a file.
- */
-val fileSystemHasGoodMetadata: Boolean
-  get() = getEnv("GITHUB_WORKSPACE") == null
 
 val FileMetadata.createdAt: Instant?
   get() {
@@ -69,16 +68,38 @@ val FileMetadata.lastAccessedAt: Instant?
 fun fromIso8601String(iso8601String: String): Instant =
   Instant.fromEpochMilliseconds(Instant.parse(iso8601String).toEpochMilliseconds())
 
-expect val FileSystem.isFakeFileSystem: Boolean
-
-expect val FileSystem.allowSymlinks: Boolean
-
-expect val FileSystem.allowReadsWhileWriting: Boolean
-
-expect var FileSystem.workingDirectory: Path
+var FileSystem.workingDirectory: Path
+  get() {
+    return when (this) {
+      is FakeFileSystem -> workingDirectory
+      is ForwardingFileSystem -> delegate.workingDirectory
+      else -> error("cannot get working directory: $this")
+    }
+  }
+  set(value) {
+    when (this) {
+      is FakeFileSystem -> workingDirectory = value
+      is ForwardingFileSystem -> delegate.workingDirectory = value
+      else -> error("cannot set working directory: $this")
+    }
+  }
 
 expect fun getEnv(name: String): String?
+
+expect val platformSupportsFileCreationTimeChange: Boolean
 
 val okioRoot: Path by lazy {
   getEnv("OKIO_ROOT")!!.toPath()
 }
+
+fun TestConfig.withTestTimeout(timeout: Duration) = this
+  .testScope(isEnabled = false)
+  .aroundEachTest { action ->
+    try {
+      withTimeout(timeout) {
+        action()
+      }
+    } catch (cancellation: TimeoutCancellationException) {
+      throw AssertionError("$cancellation", cancellation)
+    }
+  }

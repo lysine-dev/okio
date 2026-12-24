@@ -15,6 +15,11 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.TestFixture
+import de.infix.testBalloon.framework.core.invocation
+import de.infix.testBalloon.framework.shared.TestElementName
+import de.infix.testBalloon.framework.shared.TestRegistering
 import kotlin.random.Random
 import kotlin.test.assertTrue
 
@@ -103,4 +108,21 @@ expect fun assertRelativeToFails(
   sameAsNio: Boolean = true,
 ): IllegalArgumentException
 
+/** NOTE: This function may change global mutable state and must not be invoked concurrently. */
 expect fun <T> withUtc(block: () -> T): T
+
+/**
+ * Registers a test that must be run sequentially, because it potentially interferes with other
+ * tests. Tests that interact with the system clock or shared mutable state should use this.
+ */
+@TestRegistering
+fun <T> TestFixture.Scope<T>.sequentialTest(
+  @TestElementName name: String,
+  fixtureScopedAction: T,
+) {
+  test(
+    name = name,
+    testConfig = TestConfig.invocation(TestConfig.Invocation.Sequential),
+    fixtureScopedAction = fixtureScopedAction,
+  )
+}

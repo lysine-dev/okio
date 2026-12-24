@@ -15,24 +15,24 @@
  */
 package okio.internal
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 
-class CRC32Test {
-  @Test fun happyPath() {
+val CRC32Test by testSuite {
+  test("happyPath") {
     val crc32 = CRC32()
     crc32.update("hello world!".encodeToByteArray())
     assertEquals(0x3B4C26D, crc32.getValue())
   }
 
-  @Test fun multipleUpdates() {
+  test("multipleUpdates") {
     val crc32 = CRC32()
     crc32.update("hello ".encodeToByteArray())
     crc32.update("world!".encodeToByteArray())
     assertEquals(0x3B4C26D, crc32.getValue())
   }
 
-  @Test fun resetClearsState() {
+  test("resetClearsState") {
     val crc32 = CRC32()
     crc32.update("unused".encodeToByteArray())
     crc32.reset()
@@ -42,14 +42,14 @@ class CRC32Test {
     assertEquals(0x3B4C26D, crc32.getValue())
   }
 
-  @Test fun offsetAndByteCountAreHonored() {
+  test("offsetAndByteCountAreHonored") {
     val crc32 = CRC32()
     crc32.update("well hello there".encodeToByteArray(), 5, 6)
     crc32.update("city! world! universe!".encodeToByteArray(), 6, 6)
     assertEquals(0x3B4C26D, crc32.getValue())
   }
 
-  @Test fun emptyInput() {
+  test("emptyInput") {
     val crc32 = CRC32()
     assertEquals(0x0, crc32.getValue())
   }

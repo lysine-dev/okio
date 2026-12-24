@@ -5,30 +5,29 @@ import com.vanniktech.maven.publish.MavenPublishBaseExtension
 plugins {
   kotlin("multiplatform")
   id("org.jetbrains.dokka")
-  id("app.cash.burst")
+  id("de.infix.testBalloon")
   id("com.vanniktech.maven.publish.base")
   id("build-support")
   id("binary-compatibility-validator")
 }
 
 kotlin {
-  configureOrCreateWasmPlatform(
-    js = false,
-    wasi = true,
-  )
+  configureOrCreateWasmPlatform(js = false)
   sourceSets {
     all {
       languageSettings.optIn("kotlin.wasm.unsafe.UnsafeWasmMemoryApi")
+      languageSettings.optIn("kotlin.time.ExperimentalTime")
     }
-    val wasmWasiMain by getting {
+    wasmWasiMain {
       dependencies {
         implementation(projects.okio)
       }
     }
-    val wasmWasiTest by getting {
+    wasmWasiTest {
       dependencies {
         implementation(projects.okioTestingSupport)
         implementation(libs.kotlin.test)
+        implementation(libs.test.balloon.core)
       }
     }
   }
@@ -54,9 +53,10 @@ configure<MavenPublishBaseExtension> {
  *
  * Note that this includes which file paths are exposed to the WASI sandbox.
  */
-val injectWasiInit by tasks.creating {
+val injectWasiInit by tasks.registering {
   dependsOn("compileTestDevelopmentExecutableKotlinWasmWasi")
   val moduleName = "${rootProject.name}-${project.name}-test"
+  val okio = rootDir
 
   val entryPointMjs = File(
     buildDir,
@@ -69,7 +69,6 @@ val injectWasiInit by tasks.creating {
     val base = File(System.getProperty("java.io.tmpdir"), "okio-wasifilesystem-test")
     val baseA = File(base, "a")
     val baseB = File(base, "b")
-    val okio = rootDir
     base.mkdirs()
     baseA.mkdirs()
     baseB.mkdirs()

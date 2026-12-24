@@ -64,6 +64,20 @@ open class AsyncTimeout : Timeout() {
       state = STATE_IN_QUEUE
       insertIntoQueue(this)
     }
+    AsyncTimeoutWatchdog.onEnter?.invoke(this)
+  }
+
+  /** Advances the watchdog's notion of time and wakes it. For use with a fake clock in tests. */
+  internal fun advanceWatchdogNanoTimeForTests(
+    newNanoTime: Long,
+    getNanoTime: () -> Long,
+    setNanoTime: (Long) -> Unit,
+  ) {
+    lock.withLock {
+      check(newNanoTime >= getNanoTime()) { "time moved backwards" }
+      setNanoTime(newNanoTime)
+      condition.signalAll()
+    }
   }
 
   /** Returns true if the timeout occurred.  */
@@ -101,7 +115,7 @@ open class AsyncTimeout : Timeout() {
   /**
    * Sets the timeoutAt value as a sum of [now] and the time to wait for this timeout.
    */
-  internal fun setTimeoutAt(now: Long = System.nanoTime()) {
+  internal fun setTimeoutAt(now: Long = AsyncTimeoutWatchdog.nanoTime()) {
     val timeoutNanos = timeoutNanos()
     val hasDeadline = hasDeadline()
     if (timeoutNanos() != 0L && hasDeadline()) {
@@ -343,20 +357,22 @@ open class AsyncTimeout : Timeout() {
 
       // The queue is empty. Wait until either something is enqueued or the idle timeout elapses.
       if (node == null) {
-        val startNanos = System.nanoTime()
-        condition.await(IDLE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
-        return if (queue.first() == null && System.nanoTime() - startNanos >= IDLE_TIMEOUT_NANOS) {
+        val startNanos = AsyncTimeoutWatchdog.nanoTime()
+        AsyncTimeoutWatchdog.awaitNanos(condition, IDLE_TIMEOUT_NANOS)
+        return if (queue.first() == null &&
+          AsyncTimeoutWatchdog.nanoTime() - startNanos >= IDLE_TIMEOUT_NANOS
+        ) {
           idleSentinel // The idle timeout elapsed.
         } else {
           null // The situation has changed.
         }
       }
 
-      val waitNanos = node.remainingNanos(System.nanoTime())
+      val waitNanos = node.remainingNanos(AsyncTimeoutWatchdog.nanoTime())
 
       // The first node in the queue hasn't timed out yet. Await that.
       if (waitNanos > 0) {
-        condition.await(waitNanos, TimeUnit.NANOSECONDS)
+        AsyncTimeoutWatchdog.awaitNanos(condition, waitNanos)
         return null
       }
 

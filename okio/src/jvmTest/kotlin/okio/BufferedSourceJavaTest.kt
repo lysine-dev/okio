@@ -15,21 +15,20 @@
  */
 package okio
 
+import de.infix.testBalloon.framework.core.testSuite
 import java.io.EOFException
 import java.io.IOException
 import kotlin.text.Charsets.UTF_8
 import okio.TestUtil.SEGMENT_SIZE
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.fail
-import org.junit.jupiter.api.Test
 
 /**
  * Tests solely for the behavior of RealBufferedSource's implementation. For generic
  * BufferedSource behavior use BufferedSourceTest.
  */
-class BufferedSourceJavaTest {
-  @Test
-  fun inputStreamTracksSegments() {
+val BufferedSourceJavaTest by testSuite {
+  test("inputStreamTracksSegments") {
     val source = Buffer()
     source.writeUtf8("a")
     source.writeUtf8("b".repeat(SEGMENT_SIZE))
@@ -64,8 +63,7 @@ class BufferedSourceJavaTest {
     assertEquals(0, source.size)
   }
 
-  @Test
-  fun inputStreamCloses() {
+  test("inputStreamCloses") {
     val source = (Buffer() as Source).buffer()
     val inputStream = source.inputStream()
     inputStream.close()
@@ -77,8 +75,7 @@ class BufferedSourceJavaTest {
     }
   }
 
-  @Test
-  fun indexOfStopsReadingAtLimit() {
+  test("indexOfStopsReadingAtLimit") {
     val buffer = Buffer().writeUtf8("abcdef")
     val bufferedSource = object : ForwardingSource(buffer) {
       override fun read(sink: Buffer, byteCount: Long): Long {
@@ -90,8 +87,7 @@ class BufferedSourceJavaTest {
     assertEquals(2, buffer.size)
   }
 
-  @Test
-  fun requireTracksBufferFirst() {
+  test("requireTracksBufferFirst") {
     val source = Buffer()
     source.writeUtf8("bb")
     val bufferedSource = (source as Source).buffer()
@@ -101,8 +97,7 @@ class BufferedSourceJavaTest {
     assertEquals(2, source.size)
   }
 
-  @Test
-  fun requireIncludesBufferBytes() {
+  test("requireIncludesBufferBytes") {
     val source = Buffer()
     source.writeUtf8("b")
     val bufferedSource = (source as Source).buffer()
@@ -111,8 +106,7 @@ class BufferedSourceJavaTest {
     assertEquals("ab", bufferedSource.buffer.readUtf8(2))
   }
 
-  @Test
-  fun requireInsufficientData() {
+  test("requireInsufficientData") {
     val source = Buffer()
     source.writeUtf8("a")
     val bufferedSource = (source as Source).buffer()
@@ -123,8 +117,7 @@ class BufferedSourceJavaTest {
     }
   }
 
-  @Test
-  fun requireReadsOneSegmentAtATime() {
+  test("requireReadsOneSegmentAtATime") {
     val source = Buffer()
     source.writeUtf8("a".repeat(SEGMENT_SIZE))
     source.writeUtf8("b".repeat(SEGMENT_SIZE))
@@ -134,8 +127,7 @@ class BufferedSourceJavaTest {
     assertEquals(SEGMENT_SIZE.toLong(), bufferedSource.buffer.size)
   }
 
-  @Test
-  fun skipReadsOneSegmentAtATime() {
+  test("skipReadsOneSegmentAtATime") {
     val source = Buffer()
     source.writeUtf8("a".repeat(SEGMENT_SIZE))
     source.writeUtf8("b".repeat(SEGMENT_SIZE))
@@ -145,8 +137,7 @@ class BufferedSourceJavaTest {
     assertEquals((SEGMENT_SIZE - 2).toLong(), bufferedSource.buffer.size)
   }
 
-  @Test
-  fun skipTracksBufferFirst() {
+  test("skipTracksBufferFirst") {
     val source = Buffer()
     source.writeUtf8("bb")
     val bufferedSource = (source as Source).buffer()
@@ -156,8 +147,7 @@ class BufferedSourceJavaTest {
     assertEquals(2, source.size)
   }
 
-  @Test
-  fun operationsAfterClose() {
+  test("operationsAfterClose") {
     val source = Buffer()
     val bufferedSource = (source as Source).buffer()
     bufferedSource.close()
@@ -202,8 +192,7 @@ class BufferedSourceJavaTest {
    * We don't want readAll to buffer an unbounded amount of data. Instead it
    * should buffer a segment, write it, and repeat.
    */
-  @Test
-  fun readAllReadsOneSegmentAtATime() {
+  test("readAllReadsOneSegmentAtATime") {
     val write1 = Buffer().writeUtf8("a".repeat(SEGMENT_SIZE))
     val write2 = Buffer().writeUtf8("b".repeat(SEGMENT_SIZE))
     val write3 = Buffer().writeUtf8("c".repeat(SEGMENT_SIZE))

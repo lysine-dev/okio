@@ -116,25 +116,31 @@ internal suspend fun SequenceScope<Path>.collectRecursively(
     yield(path)
   }
 
-  val children = if (followSymlinks || fileSystem.metadataOrNull(path)?.symlinkTarget == null) {
+  val children = try {
     fileSystem.listOrNull(path) ?: listOf()
-  } else {
-    listOf()
+  } catch (_: IOException) {
+    listOf() // If we can't list the children, assume there aren't any.
   }
+
   if (children.isNotEmpty()) {
-    // Figure out if path is a symlink and detect symlink cycles.
+    // Figure out if path is a symlink. If it is a symlink, find what it ultimately links to.
+    var isSymlink = false
     var symlinkPath = path
-    var symlinkCount = 0
-    val chain = mutableSetOf(path)
     while (true) {
-      if (followSymlinks && symlinkPath in stack) throw IOException("symlink cycle at $path")
-      symlinkPath = fileSystem.symlinkTarget(symlinkPath) ?: break
-      if (followSymlinks && !chain.add(symlinkPath)) throw IOException("symlink cycle at $path")
-      symlinkCount++
+      symlinkPath = try {
+        fileSystem.symlinkTarget(symlinkPath) ?: break
+      } catch (_: IOException) {
+        break // If it isn't readable, assume it isn't a symlink.
+      }
+      isSymlink = true
+      if (!followSymlinks) break // Don't bother following the trail of symlinks.
     }
 
+    // Detect symlink cycles. (If the path forms a cycle on its own, the file system will tell us.)
+    if (followSymlinks && symlinkPath in stack) throw IOException("symlink cycle at $path")
+
     // Recursively visit children.
-    if (followSymlinks || symlinkCount == 0) {
+    if (followSymlinks || !isSymlink) {
       stack.addLast(symlinkPath)
       try {
         for (child in children) {
@@ -156,5 +162,7 @@ internal suspend fun SequenceScope<Path>.collectRecursively(
 @Throws(IOException::class)
 internal fun FileSystem.symlinkTarget(path: Path): Path? {
   val target = metadata(path).symlinkTarget ?: return null
-  return path.parent!!.div(target)
+  if (target.isAbsolute) return target
+  val parent = path.parent ?: return null
+  return (parent / target).normalized()
 }

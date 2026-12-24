@@ -15,7 +15,7 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -28,9 +28,8 @@ import platform.zlib.Z_FINISH
 import platform.zlib.Z_NO_FLUSH
 import platform.zlib.Z_SYNC_FLUSH
 
-class DeflaterTest {
-  @Test
-  fun happyPath() {
+val DeflaterTest by testSuite {
+  test("happyPath") {
     val content = "God help us, we're in the hands of engineers."
     val deflater = Deflater()
     deflater.dataProcessor.apply {
@@ -58,8 +57,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun happyPathNoWrap() {
+  test("happyPathNoWrap") {
     val content = "God help us, we're in the hands of engineers."
     val deflater = Deflater(nowrap = true)
     deflater.dataProcessor.apply {
@@ -87,8 +85,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun deflateInParts() {
+  test("deflateInParts") {
     val contentA = "God help us, we're in the hands"
     val contentB = " of engineers."
     val deflater = Deflater()
@@ -124,8 +121,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun deflateInsufficientSpaceInTargetWithoutSourceFinished() {
+  test("deflateInsufficientSpaceInTargetWithoutSourceFinished") {
     val targetBuffer = Buffer()
 
     val content = "God help us, we're in the hands of engineers."
@@ -166,8 +162,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun deflateInsufficientSpaceInTargetWithSourceFinished() {
+  test("deflateInsufficientSpaceInTargetWithSourceFinished") {
     val targetBuffer = Buffer()
 
     val content = "God help us, we're in the hands of engineers."
@@ -204,8 +199,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun deflateEmptySource() {
+  test("deflateEmptySource") {
     val deflater = Deflater()
     deflater.dataProcessor.apply {
       deflater.flush = Z_FINISH
@@ -228,8 +222,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun cannotDeflateAfterEnd() {
+  test("cannotDeflateAfterEnd") {
     val deflater = Deflater()
     deflater.end()
 
@@ -238,8 +231,7 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun cannotGetBytesReadAfterEnd() {
+  test("cannotGetBytesReadAfterEnd") {
     val deflater = Deflater()
     deflater.end()
 
@@ -248,12 +240,11 @@ class DeflaterTest {
     }
   }
 
-  @Test
-  fun endIsIdemptent() {
+  test("endIsIdemptent") {
     val deflater = Deflater()
     deflater.end()
     deflater.end()
   }
-
-  private fun Deflater(nowrap: Boolean) = Deflater(Z_BEST_COMPRESSION, nowrap)
 }
+
+private fun Deflater(nowrap: Boolean) = Deflater(Z_BEST_COMPRESSION, nowrap)

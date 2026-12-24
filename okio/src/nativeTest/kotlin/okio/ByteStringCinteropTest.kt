@@ -15,7 +15,7 @@
  */
 package okio
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlinx.cinterop.allocArray
@@ -26,20 +26,24 @@ import okio.ByteString.Companion.EMPTY
 import okio.ByteString.Companion.encodeUtf8
 import platform.posix.uint8_tVar
 
-class ByteStringCinteropTest {
-  @Test fun pointerToByteStringZeroDoesNotRead() = memScoped {
-    val pointer = allocArray<uint8_tVar>(0)
-    val bytes = pointer.readByteString(0)
-    // Can't find a way to determine that readBytes was not called, so assume that if EMPTY was
-    // returned there was a short-circuit.
-    assertSame(EMPTY, bytes)
+val ByteStringCinteropTest by testSuite {
+  test("pointerToByteStringZeroDoesNotRead") {
+    memScoped {
+      val pointer = allocArray<uint8_tVar>(0)
+      val bytes = pointer.readByteString(0)
+      // Can't find a way to determine that readBytes was not called, so assume that if EMPTY was
+      // returned there was a short-circuit.
+      assertSame(EMPTY, bytes)
+    }
   }
 
-  @Test fun pointerToByteString() = memScoped {
-    val pointer = allocArray<uint8_tVar>(26L) { index ->
-      value = ('a'.code + index).toUByte()
+  test("pointerToByteString") {
+    memScoped {
+      val pointer = allocArray<uint8_tVar>(26L) { index ->
+        value = ('a'.code + index).toUByte()
+      }
+      val bytes = pointer.plus(5)!!.readByteString(15)
+      assertEquals("fghijklmnopqrst".encodeUtf8(), bytes)
     }
-    val bytes = pointer.plus(5)!!.readByteString(15)
-    assertEquals("fghijklmnopqrst".encodeUtf8(), bytes)
   }
 }

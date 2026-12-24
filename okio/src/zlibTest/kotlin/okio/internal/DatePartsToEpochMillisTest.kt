@@ -15,17 +15,22 @@
  */
 package okio.internal
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.invocation
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import okio.withUtc
 
-class DatePartsToEpochMillisTest {
+/**
+ * NOTE: This test suite can execute concurrently with other suites, but tests inside this suite cannot:
+ * They use `datePartsToEpochMillisUtc`, which may change global mutable state and must not be invoked concurrently.
+ */
+val DatePartsToEpochMillisTest by testSuite(testConfig = TestConfig.invocation(TestConfig.Invocation.Sequential)) {
   /**
    * Test every day from 1970-01-01 (epochMillis = 0) until 2200-01-01. Note that this includes the
    * full range of ZIP DOS dates (1980-01-01 until 2107-12-31).
    */
-  @Test
-  fun everySingleDay() {
+  test("everySingleDay") {
     val dateTester = DateTester()
     while (dateTester.year < 2200) {
       dateTester.addDay()
@@ -34,8 +39,7 @@ class DatePartsToEpochMillisTest {
   }
 
   /** Test the boundaries of the ZIP DOS date format. */
-  @Test
-  fun dosDateRange() {
+  test("dosDateRange") {
     assertEquals(
       (365 * 10 + 2) * (24 * 60 * 60 * 1000L),
       datePartsToEpochMillisUtc(year = 1980, month = 1, day = 1),
@@ -53,8 +57,7 @@ class DatePartsToEpochMillisTest {
     )
   }
 
-  @Test
-  fun monthOutOfBounds() {
+  test("monthOutOfBounds") {
     // Month -21 is the same as March, 22 months ago.
     assertEquals(
       (-365 + -365 + 31 + 28) * (24 * 60 * 60 * 1000L),
@@ -104,8 +107,7 @@ class DatePartsToEpochMillisTest {
     )
   }
 
-  @Test
-  fun dayOutOfBounds() {
+  test("dayOutOfBounds") {
     // Day -364 is the same as January 1 of the previous year.
     assertEquals(
       -365 * (24 * 60 * 60 * 1000L),
@@ -137,8 +139,7 @@ class DatePartsToEpochMillisTest {
     )
   }
 
-  @Test
-  fun hourOutOfBounds() {
+  test("hourOutOfBounds") {
     assertEquals(
       (-24 * 60 * 60 * 1000L),
       datePartsToEpochMillisUtc(hour = -24),
@@ -157,8 +158,7 @@ class DatePartsToEpochMillisTest {
     )
   }
 
-  @Test
-  fun minuteOutOfBounds() {
+  test("minuteOutOfBounds") {
     assertEquals(
       (-1 * 60 * 1000L),
       datePartsToEpochMillisUtc(minute = -1),
@@ -173,8 +173,7 @@ class DatePartsToEpochMillisTest {
     )
   }
 
-  @Test
-  fun secondOutOfBounds() {
+  test("secondOutOfBounds") {
     assertEquals(
       (-1 * 1000L),
       datePartsToEpochMillisUtc(hour = 0, second = -1),
@@ -188,66 +187,67 @@ class DatePartsToEpochMillisTest {
       datePartsToEpochMillisUtc(hour = 0, second = 61),
     )
   }
+}
 
-  private class DateTester {
-    var epochMillis = 0L
-    var year = 1970
-    var month = 1
-    var day = 1
+private class DateTester {
+  var epochMillis = 0L
+  var year = 1970
+  var month = 1
+  var day = 1
 
-    fun addDay() {
-      day++
-      epochMillis += 24L * 60 * 60 * 1000
+  fun addDay() {
+    day++
+    epochMillis += 24L * 60 * 60 * 1000
 
-      val monthSize = when (month) {
-        1 -> 31
-        2 -> {
-          when {
-            year % 400 == 0 -> 29
-            year % 100 == 0 -> 28
-            year % 4 == 0 -> 29
-            else -> 28
-          }
-        }
-
-        3 -> 31
-        4 -> 30
-        5 -> 31
-        6 -> 30
-        7 -> 31
-        8 -> 31
-        9 -> 30
-        10 -> 31
-        11 -> 30
-        12 -> 31
-        else -> error("unexpected month $month")
-      }
-
-      if (day > monthSize) {
-        day -= monthSize
-        month++
-        if (month > 12) {
-          month -= 12
-          year++
+    val monthSize = when (month) {
+      1 -> 31
+      2 -> {
+        when {
+          year % 400 == 0 -> 29
+          year % 100 == 0 -> 28
+          year % 4 == 0 -> 29
+          else -> 28
         }
       }
+
+      3 -> 31
+      4 -> 30
+      5 -> 31
+      6 -> 30
+      7 -> 31
+      8 -> 31
+      9 -> 30
+      10 -> 31
+      11 -> 30
+      12 -> 31
+      else -> error("unexpected month $month")
     }
 
-    fun check() {
-      assertEquals(
-        expected = epochMillis,
-        actual = datePartsToEpochMillisUtc(
-          year = year,
-          month = month,
-          day = day,
-        ),
-        message = "y=$year m=$month d=$day",
-      )
+    if (day > monthSize) {
+      day -= monthSize
+      month++
+      if (month > 12) {
+        month -= 12
+        year++
+      }
     }
+  }
+
+  fun check() {
+    assertEquals(
+      expected = epochMillis,
+      actual = datePartsToEpochMillisUtc(
+        year = year,
+        month = month,
+        day = day,
+      ),
+      message = "y=$year m=$month d=$day",
+    )
   }
 }
 
-fun datePartsToEpochMillisUtc(
+/** NOTE: This function may change global mutable state and must not be invoked concurrently. */
+private fun datePartsToEpochMillisUtc(
   year: Int = 1970,
   month: Int = 1,
   day: Int = 1,
